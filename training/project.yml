@@ -1,0 +1,140 @@
+title: "DaCy: NLP for Danish"
+description: |
+  Train, evaluate, and package the DaCy models (tiny, edge, small, medium and large).
+
+  The models are trained on [chcaa/dacy-data](https://huggingface.co/datasets/chcaa/dacy-data),
+  which combines DDT (part-of-speech, morphology, lemmas and dependencies), DaNE (named entities)
+  and CDT/DaCoref (documents and coreference). The code for building the data is stored with the
+  dataset in `dacy-data/`, a git submodule of
+  [chcaa/dacy-data](https://huggingface.co/datasets/chcaa/dacy-data). Fetch it with
+  `git submodule update --init training/dacy-data` (requires [git-lfs](https://git-lfs.com)).
+
+  Run everything with `weasel run all`. Set the model to train with `vars.model` (and its config
+  in `configs/`), e.g. `weasel run all --vars.model dacy_small --vars.config dacy_small`.
+
+  `project.yml` also has a command, `evaluate_llm`, to evaluate LLM-based components from
+  [spacy-llm](https://spacy.io/usage/large-language-models).
+
+# Variables can be referenced across the project.yml using ${vars.var_name}
+vars:
+  config: "dacy_large"
+  lang: "da"
+  model: "dacy_large"
+  # chcaa/dacy-data, included as a git submodule
+  corpus: "dacy-data/default"
+  package_version: "2.9.0"
+  gpu: 0 # set to -1 to disable GPU (check verify_gpu command)
+
+# These are the directories that the project needs. The project CLI will make
+# sure that they always exist.
+directories: ["assets", "training", "metrics", "configs", "packages"]
+
+assets:
+  - dest: "assets/da_core_news_lg-3.8.0-py3-none-any.whl"
+    url: "https://github.com/explosion/spacy-models/releases/download/da_core_news_lg-3.8.0/da_core_news_lg-3.8.0-py3-none-any.whl"
+    description: "Vectors for DaCy tiny"
+
+
+workflows:
+  all:
+    - install_vectors_lg # vectors for DaCy tiny
+    - train
+    - evaluate
+#    - evaluate_llm
+    - package
+
+commands:
+# check if GPU is available
+  - name: verify_gpu
+    help: "Check if GPU is available to spaCy and CuPy"
+    script:
+      - "python scripts/verify_gpu.py"
+
+  - name: install_vectors_lg
+    help: "Installs pretrained vectors from assets/da_core_news_lg for DaCy tiny"
+    script:
+      - "pip install assets/da_core_news_lg-3.8.0-py3-none-any.whl --no-deps"
+      - "touch assets/.da_core_news_lg_installed" # for spacy to check if reinstall is needed
+    deps:
+      - "assets/da_core_news_lg-3.8.0-py3-none-any.whl"
+    outputs:
+      - "assets/.da_core_news_lg_installed"
+
+
+  - name: train
+    help: "Train ${vars.model} on chcaa/dacy-data"
+    script:
+      - >-
+        python -m spacy train 
+        configs/${vars.config}.cfg
+        --output training/${vars.model}
+        --gpu-id ${vars.gpu} 
+        --paths.train ${vars.corpus}/train.spacy 
+        --paths.dev ${vars.corpus}/dev.spacy 
+        --nlp.lang=${vars.lang}
+    deps:
+      - "${vars.corpus}/train.spacy"
+      - "${vars.corpus}/dev.spacy"
+      - "configs/${vars.config}.cfg"
+      - "assets/.da_core_news_lg_installed"
+    outputs:
+      - "training/${vars.model}/model-best"
+
+  - name: evaluate
+    help: "Evaluate trained pipeline and save the metrics"
+    script:
+      - >-
+        python -m spacy evaluate 
+        ./training/${vars.model}/model-best 
+        ./${vars.corpus}/test.spacy 
+        --output ./metrics/${vars.model}.json 
+        --gpu-id ${vars.gpu}
+    deps:
+      - "training/${vars.model}/model-best"
+      - "${vars.corpus}/test.spacy"
+    outputs:
+      - "metrics/${vars.model}.json"
+
+  - name: evaluate_llm
+    help: "Evaluate LLM-based pipeline and save the metrics"
+    script:
+      - >-
+        python -m spacy assemble
+        configs/llm_ner.cfg training/llm-ner
+        --code scripts/llm_registry.py
+      - >-
+        python -m spacy evaluate
+        ./training/llm-ner
+        ./${vars.corpus}/test.spacy
+        --output ./metrics/llm-ner.json
+        --code scripts/llm_registry.py
+        --gpu-id -1
+    deps:
+      - "configs/llm_ner.cfg"
+      - "assets/dane_fewshot.yml"
+      - "${vars.corpus}/test.spacy"
+    outputs:
+      - "metrics/llm-ner.json"
+
+# NOTE --build wheel to override sdist default as per HF's recs: 
+# https://huggingface.co/docs/hub/main/en/spacy#using-the-spacy-cli-recommended
+  - name: package
+    help: "Package trained model (NOTE: uses `--build wheel` to override `sdist` default as per [HuggingFace recommendations](https://huggingface.co/docs/hub/main/en/spacy#using-the-spacy-cli-recommended))"
+    script:
+      - >-
+        python -m spacy package 
+        training/${vars.model}/model-best packages 
+        --name ${vars.model} 
+        --version ${vars.package_version}
+        --build wheel
+        --force
+    deps:
+      - "training/${vars.model}/model-best"
+    outputs_no_cache:
+      - "packages/${vars.lang}_${vars.model}-${vars.package_version}/dist/${vars.lang}_${vars.model}-${vars.package_version}.tar.gz"
+
+  - name: clean
+    help: "Remove intermediate files"
+    script:
+      - "rm -rf training/*"
+      - "rm -rf metrics/*"

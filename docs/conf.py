@@ -29,6 +29,7 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinxcontrib.bibtex",
+    "ablog",
 ]
 
 bibtex_reference_style = "author_year"
@@ -68,10 +69,27 @@ autodoc_class_signature = "separated"
 html_title = "DaCy"
 html_theme = "furo"
 html_static_path = ["_static"]
-html_css_files = ["css/pandas-tables.css"]
+html_css_files = ["css/pandas-tables.css", "css/blog.css"]
 html_favicon = "_static/favicon.ico"
 
 html_show_sourcelink = True
+
+# -- Blog (ABlog) ------------------------------------------------------------
+# Posts are pages in docs/blog/ that contain a ``post`` directive.
+
+# ABlog adds its templates itself; docs/_templates/page.html keeps Furo's page layout
+templates_path = ["_templates"]
+blog_path = "blog"
+blog_title = "DaCy blog"
+blog_baseurl = "https://centre-for-humanities-computing.github.io/DaCy/"
+blog_feed_fulltext = True
+post_date_format = "%d %B %Y"
+post_date_format_short = "%d %b %Y"
+blog_authors = {
+    "kenneth": ("Kenneth Enevoldsen", "https://github.com/KennethEnevoldsen"),
+    "mikkel": ("Mikkel Krøjer Svendsen", "https://github.com/CogSciMikkel"),
+    "johana": ("Johana Mayerova", "https://github.com/JohanaMayerova"),
+}
 
 html_context = {
     "display_github": True,  # Add 'Edit on Github' link instead of 'View page source'

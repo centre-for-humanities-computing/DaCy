@@ -1,0 +1,4 @@
+[submodule "training/dacy-data"]
+	path = training/dacy-data
+	url = https://huggingface.co/datasets/chcaa/dacy-data
+	branch = main

@@ -133,13 +133,13 @@ data
 *.conllu
 *.spacy
 corpus/*
-training/*/training/*
-training/*/assets/*
-training/*/corpus/*
-training/*/wandb/*
-training/*/packages/*
-training/*/hub/*
-training/*/metrics/*
+training/training/
+training/assets/
+training/wandb/
+training/packages/
+training/hub/
+training/metrics/
+training/cache/
 
 # Removing data
 data
@@ -167,8 +167,6 @@ tutorials/*.py
 
 
 temp_files/*
-training/dane_plus/*
-projects/pos-tagging/corpus/*
-projects/pos-tagging/training/*
-projects/pos-tagging/wandb/*
-training_1.0.0/main/training/
+
+# experiment outputs (see the blog posts in docs/blog)
+/output/

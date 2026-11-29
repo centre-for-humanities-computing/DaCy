@@ -84,6 +84,7 @@ tutorials
 adv_tutorials
 performance
 news
+blog/index
 faq
 ```
 

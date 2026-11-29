@@ -93,6 +93,8 @@ docs = [
   # for performance notebooks
   "altair>=4.1.0",
   "datasets>=1.14.0",
+  "ablog>=0.10.33.post1",       # blog (0.10.x is the last series that supports sphinx 5)
+  "setuptools<81",              # ablog 0.10.x imports pkg_resources, which setuptools 81 removed
 ]
 
 [project.readme]
