@@ -1,0 +1,21 @@
+{#- ABlog adds its own page.html, which extends "layout.html". Furo does not support
+    that, so use Furo's page.html directly. -#}
+{%- extends "!page.html" %}
+
+{#- Blog posts: show the date and authors below the title. -#}
+{% block content %}
+{%- if ablog and pagename in ablog -%}
+{%- set post = ablog[pagename] -%}
+{%- set byline -%}
+<p class="blog-byline">
+  {%- if post.date %}{{ post.date.strftime(ablog.post_date_format) }}{% endif -%}
+  {%- if post.author %} · {% for author in post.author -%}
+  <a href="{{ pathto(author.docname) }}">{{ author }}</a>{% if not loop.last %}, {% endif %}
+  {%- endfor %}{% endif -%}
+</p>
+{%- endset -%}
+{{ body | replace("</h1>", "</h1>" ~ byline, 1) }}
+{%- else -%}
+{{ body }}
+{%- endif -%}
+{% endblock %}
