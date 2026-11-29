@@ -1,0 +1,970 @@
+<!doctype html>
+<html class="no-js" lang="en">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+<meta property="og:title" content="Choosing training splits for DaCy" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="blog/2026-11-25-train-test-split/index.html" />
+<meta property="og:site_name" content="DaCy" />
+<meta property="og:description" content="DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treeba..." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="/_images/social_previews/summary_blog_2026-11-25-train-test-split_index_727a28d3.png" />
+<meta property="og:image:alt" content="DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts co..." />
+<meta name="description" content="DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treeba..." />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Announcing DaCy v2.9.0: Efficient models and simpler dependencies" href="../2026-10-02-dacy-v2-9-0/index.html" /><link rel="prev" title="Blog" href="../index.html" />
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/><!-- Generated with Sphinx 5.3.0 and Furo 2023.03.27 -->
+        <title>Choosing training splits for DaCy - DaCy</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?digest=fad236701ea90a88636c2a8c73b44ae642ed2a53" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.5ea377869091fd0449014c60fc090103.min.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?digest=30d1aed668e5c3a91c3e3bf6a60b675221979f0e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/pandas-tables.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/blog.css" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  --color-brand-primary: #ff5454;
+  --color-brand-content: #ff7575;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #ff8f8f;
+  --color-brand-content: #ff8f8f;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #ff8f8f;
+  --color-brand-content: #ff8f8f;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-half" viewBox="0 0 24 24">
+    <title>Auto light/dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M13 12h5" />
+      <path d="M13 15h4" />
+      <path d="M13 18h1" />
+      <path d="M13 9h4" />
+      <path d="M13 6h1" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">DaCy</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/icon.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/icon_dark.png" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tutorials.html">Using DaCy</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#named-entity-recognition">Named Entity Recognition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#named-entity-linking">Named Entity Linking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#parts-of-speech-tagging">Parts-of-speech Tagging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#dependency-parsing">Dependency Parsing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#sentence-segmentation">Sentence Segmentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#noun-chunks">Noun Chunks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#lemmatization">Lemmatization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/basic.html#coreference-resolution">Coreference Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/sentiment.html">Sentiment Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/sentiment.html#subjectivity">Subjectivity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/sentiment.html#polarity">Polarity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/sentiment.html#emotion">Emotion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/sentiment.html#dictionary-based-sentiment">Dictionary-Based Sentiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/hate-speech.html">Hate Speech</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../adv_tutorials.html">Advanced Tutorials</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/robustness.html">Evaluating Robustness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/textdescriptives.html">Extracting Descriptive Statistics</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../performance.html">Performance</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../performance.general.html">State of the Art Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../performance.robustness.html">Robustness and Biases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../performance_ner.html">Named Entity Recognition</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../news.html">News</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Blog</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Choosing training splits for DaCy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../2026-10-02-dacy-v2-9-0/index.html">Announcing DaCy v2.9.0: Efficient models and simpler dependencies</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../faq.html">FAQ</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../api/dacy.download.html">Downloading and Loading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/dacy.datasets.html">Datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/dacy.resources.html">Resources</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">GitHub</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/centre-for-humanities-computing/DaCy/releases">Changelog</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/centre-for-humanities-computing/dacy">GitHub</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/centre-for-humanities-computing/dacy/edit/main/docs/blog/2026-11-25-train-test-split/index.md" title="Edit this page">
+    <svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M4 20h4l10.5 -10.5a1.5 1.5 0 0 0 -4 -4l-10.5 10.5v4" />
+      <line x1="13.5" y1="6.5" x2="17.5" y2="10.5" />
+    </svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main">
+          <section id="choosing-training-splits-for-dacy">
+<h1>Choosing training splits for DaCy<a class="headerlink" href="#choosing-training-splits-for-dacy" title="Permalink to this heading">#</a></h1><p class="blog-byline">25 November 2026 · <a href="../author/kenneth-enevoldsen.html">Kenneth Enevoldsen</a></p>
+<p>DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treebank (CDT), where they are documents. When CDT was converted to DDT, the sentences were shuffled across the train, dev and test splits, so the sentences of one document can end up in different splits. For example, a document with six sentences could be split like this:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Document</span><span class="p">:</span>   <span class="n">s1</span>     <span class="n">s2</span>     <span class="n">s3</span>     <span class="n">s4</span>     <span class="n">s5</span>     <span class="n">s6</span>
+<span class="n">DDT</span> <span class="n">split</span><span class="p">:</span>  <span class="n">train</span>  <span class="n">test</span>   <span class="n">train</span>  <span class="n">dev</span>    <span class="n">train</span>  <span class="n">train</span>
+</pre></div>
+</div>
+<p>This is common: a typical document has 10 sentences, and 394 of the 536 documents have sentences in more than one split.</p>
+<p>This also means that the standard DDT split leaks a little information from training into testing. Sentences from the same document share names, topics and words, so a model trained on DDT train has often seen the entities of a test sentence in the same document: 56 of the 558 named entities in the DDT test sentences (10%) also occur in a DDT train sentence from the same document, and for 36 of them (6%, e.g. <em>Rushdie</em> and <em>Palle Kreiberg</em>), that is the only place they occur in the training data. This applies to every model trained and tested on the DDT split.</p>
+<p>Since DaCy 0.2.0, we have trained on whole documents as this is required for training models for coreference resolution and similarly we saw quite an improvement especially in sentence segmentation, named entity recognition and downstream generalization. However, this has also made the test split of the DaCy models incomparable with the existing test split, and DaCy models cannot simply be scored on the DDT or DaNE test sets either, since they have seen some of those test sentences during training. This blog post goes through our examination of the different options.</p>
+<section id="the-options">
+<h2>The options<a class="headerlink" href="#the-options" title="Permalink to this heading">#</a></h2>
+<p>Each way of handling the shuffled documents gives up something. For the document above, the main options are:</p>
+<ul>
+<li><p><strong>Whole documents, new split.</strong> Keep each document whole and assign it to a single split, as the current data does. The documents stay intact, but the test set is no longer the DDT test set.</p></li>
+<li><p><strong>Fragments.</strong> Cut each document into one piece per DDT split, keeping the sentences of each piece in their original order. This keeps the DDT splits exactly, but the pieces have gaps where the sentences of the other splits were:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Train</span> <span class="n">fragment</span><span class="p">:</span>  <span class="n">s1</span>  <span class="n">s3</span>  <span class="n">s5</span>  <span class="n">s6</span>    <span class="p">(</span><span class="n">s2</span> <span class="ow">and</span> <span class="n">s4</span> <span class="n">are</span> <span class="n">missing</span><span class="p">)</span>
+<span class="n">Dev</span> <span class="n">fragment</span><span class="p">:</span>    <span class="n">s4</span>
+<span class="n">Test</span> <span class="n">fragment</span><span class="p">:</span>   <span class="n">s2</span>
+</pre></div>
+</div>
+<p>This rules out coreference: a mention in s2 can refer to an entity introduced in s1, and the fragments separate the two, so coreference clusters that cross the splits are cut apart.</p>
+</li>
+<li><p><strong>Whole documents, unlabelled test sentences.</strong> Train on the whole document, but remove the labels of s2 and s4, so the model sees their text but not their annotation. This keeps both the documents and the DDT splits, but the model sees the text of the test sentences during training.</p></li>
+<li><p><strong>Single sentences.</strong> Ignore the documents and train on each DDT sentence on its own.</p></li>
+</ul>
+<p>We compared these four options. As a control for the amount of data, we also trained on whole documents cut to the same size as the fragments (D_sm). The last column shows whether an option can be used for annotations that span whole documents, such as coreference, which links mentions across sentences:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Training data</p></th>
+<th class="head"><p>Documents</p></th>
+<th class="head"><p>Standard test set</p></th>
+<th class="head"><p>Test text unseen</p></th>
+<th class="head"><p>Supports whole-document annotations</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>A</strong></p></td>
+<td><p>Documents cut into fragments, one per DDT split</p></td>
+<td><p>Fragments</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>B</strong></p></td>
+<td><p>Single sentences</p></td>
+<td><p>None</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>C</strong></p></td>
+<td><p>Whole documents, with the dev and test sentences unlabelled</p></td>
+<td><p>Whole</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>D</strong></p></td>
+<td><p>Whole documents, fully labelled: all CDT documents except the held-out ones (so it includes DDT dev and test sentences from other documents)</p></td>
+<td><p>Whole, for all 536 documents</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>D_sm</strong></p></td>
+<td><p>As D, but cut to the same size as A (control)</p></td>
+<td><p>Whole</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To compare them fairly, all models are tested on the same 300 DDT test sentences (5,377 tokens, from 35 documents). These are held out from every training set: no model has seen their labels, and only C has seen their text. We also exclude the 163 DDT test sentences that are in the current training data.</p>
+<p>We trained the smallest DaCy model (<code class="docutils literal notranslate"><span class="pre">dacy_edge</span></code>) on each training set for 5,000 steps with a fixed batch size of 1,000 words, with 3 seeds, and scored the final model. The fixed batch size makes the runs compute matched: every model sees about the same amount of text. The configs we used are in <a class="reference external" href="https://github.com/centre-for-humanities-computing/DaCy/tree/main/docs/blog/2026-11-25-train-test-split/configs"><code class="docutils literal notranslate"><span class="pre">configs/</span></code></a>. To test the models as they are used, on running text, each model processes the full held-out documents, and only the held-out sentences are scored. This includes finding the sentence boundaries. We report the mean over seeds. The 95% confidence intervals come from resampling the 35 held-out documents (a bootstrap over documents), since sentences from the same document are not independent.</p>
+</section>
+<section id="how-much-does-the-split-matter">
+<h2>How much does the split matter?<a class="headerlink" href="#how-much-does-the-split-matter" title="Permalink to this heading">#</a></h2>
+<p>Scores on the held-out sentences:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A: fragments</p></td>
+<td><p>94.3</p></td>
+<td><p>93.8</p></td>
+<td><p><strong>73.7</strong></p></td>
+<td><p><strong>63.5</strong></p></td>
+<td><p><strong>95.1</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>B: single sentences</p></td>
+<td><p>94.2</p></td>
+<td><p>93.6</p></td>
+<td><p>67.6</p></td>
+<td><p>60.1</p></td>
+<td><p>20.8</p></td>
+</tr>
+<tr class="row-even"><td><p>C: whole, test unlabelled</p></td>
+<td><p>94.3</p></td>
+<td><p>93.7</p></td>
+<td><p>72.9</p></td>
+<td><p>61.6</p></td>
+<td><p>94.2</p></td>
+</tr>
+<tr class="row-odd"><td><p>D: whole, fully labelled</p></td>
+<td><p><strong>94.7</strong></p></td>
+<td><p><strong>94.3</strong></p></td>
+<td><p><strong>74.5</strong></p></td>
+<td><p><strong>62.9</strong></p></td>
+<td><p><strong>94.6</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>D_sm: as D, same size as A</p></td>
+<td><p>94.3</p></td>
+<td><p>94.0</p></td>
+<td><p>73.6</p></td>
+<td><p><strong>63.1</strong></p></td>
+<td><p><strong>95.5</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In each column, the best score and the scores that are not significantly below it (95% confidence interval of the difference includes zero) are in bold (see <a class="reference internal" href="#full-results"><span class="std std-ref">Full results</span></a> for the differences with their intervals).</p>
+<p><strong>1. Context matters for running text.</strong> The model trained on single sentences (B) tags words as well as the others, but it cannot find the sentence boundaries in running text (sentence F 20.8), and its LAS drops by 6.1 points.</p>
+<p><strong>2. Fragments are as good as whole documents.</strong> Cutting the documents into fragments (A) costs nothing we can measure: on the full documents, A and whole documents of the same size (D_sm) are within 0.4 points on every metric, and none of the differences are significant. Whole documents with unlabelled test sentences (C) are within 0.9 points of A, except on NER, where C is 2.0 points lower (95% CI −4.0 to −0.2).</p>
+<p><strong>3. More data helps a little.</strong> Fully labelled whole documents (D) score highest, slightly above A on POS (+0.4) and lemmas (+0.5), but the advantage disappears when D is cut to the same size (D_sm). D simply has more labelled text (95k vs 80k tokens).</p>
+</section>
+<section id="do-the-results-hold-for-a-transformer-model">
+<h2>Do the results hold for a transformer model?<a class="headerlink" href="#do-the-results-hold-for-a-transformer-model" title="Permalink to this heading">#</a></h2>
+<p>The smallest model has no transformer, while the larger DaCy models do. So we repeated the experiment with the DaCy medium model, using the configuration of DaCy medium 1.0.0 (with the transformer <code class="docutils literal notranslate"><span class="pre">vesteinn/ScandiBERT-no-faroese</span></code>). Each model was trained for 10,000 steps with the same fixed batch size, with 3 seeds, and tested on the same held-out sentences:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Morph</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A: fragments</p></td>
+<td><p><strong>98.5</strong></p></td>
+<td><p><strong>98.3</strong></p></td>
+<td><p>96.0</p></td>
+<td><p><strong>86.3</strong></p></td>
+<td><p>79.8</p></td>
+<td><p><strong>96.5</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>B: single sentences</p></td>
+<td><p>98.4</p></td>
+<td><p><strong>98.2</strong></p></td>
+<td><p>95.5</p></td>
+<td><p>80.0</p></td>
+<td><p>78.4</p></td>
+<td><p>25.6</p></td>
+</tr>
+<tr class="row-even"><td><p>C: whole, test unlabelled</p></td>
+<td><p><strong>98.3</strong></p></td>
+<td><p><strong>98.0</strong></p></td>
+<td><p>95.7</p></td>
+<td><p>85.0</p></td>
+<td><p>80.3</p></td>
+<td><p>94.3</p></td>
+</tr>
+<tr class="row-odd"><td><p>D: whole, fully labelled</p></td>
+<td><p><strong>98.6</strong></p></td>
+<td><p><strong>98.2</strong></p></td>
+<td><p><strong>96.2</strong></p></td>
+<td><p><strong>86.8</strong></p></td>
+<td><p><strong>83.0</strong></p></td>
+<td><p><strong>96.9</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>D_sm: as D, same size as A</p></td>
+<td><p><strong>98.6</strong></p></td>
+<td><p><strong>98.3</strong></p></td>
+<td><p><strong>96.3</strong></p></td>
+<td><p><strong>86.4</strong></p></td>
+<td><p><strong>82.4</strong></p></td>
+<td><p><strong>96.6</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Bold marks the best score in each column and the scores that are not significantly below it (see <a class="reference internal" href="#full-results"><span class="std std-ref">Full results</span></a> for the differences between the training sets).</p>
+<p>The conclusions from the smallest model hold: without document context (B), the model again cannot find the sentence boundaries (sentence F 25.6) and loses 6.3 points LAS, and fragments and whole documents of the same size (D_sm) are on par on POS, morphology, LAS and sentence boundaries.</p>
+<p>The transformer model does gain from whole documents on NER: D is 3.3 points above A (95% CI 1.4 to 5.2), and D_sm is 2.6 points above A (0.5 to 4.7), so the gain comes from the document context and not only from the extra data. Whole documents are also slightly better at lemmatization (+0.3 for both). Whole documents with unlabelled test sentences (C) are slightly behind A on LAS (−1.3) and lemmatization (−0.3).</p>
+<p>The confidence intervals cover the choice of test documents, but not the randomness of training; the standard deviations over seeds are in <a class="reference internal" href="#full-results"><span class="std std-ref">Full results</span></a>.</p>
+</section>
+<section id="does-seeing-the-unlabelled-test-text-inflate-scores">
+<span id="soft-leakage"></span><h2>Does seeing the unlabelled test text inflate scores?<a class="headerlink" href="#does-seeing-the-unlabelled-test-text-inflate-scores" title="Permalink to this heading">#</a></h2>
+<p>Option C keeps both the documents and the DDT test set, but the model sees the text of the test sentences during training, without their labels. Could that inflate the test scores? To find out, we trained a second version of C in which the 300 held-out sentences are removed from the text (C−H). The other dev and test sentences stay in, unlabelled. For a document where s2 is one of the held-out sentences:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Document:   s1     s2        s3     s4     s5     s6     s7
+DDT split:  train  test (H)  train  dev    train  train  test
+
+C:          s1  s2  s3  s4  s5  s6  s7    s2, s4 and s7 unlabelled
+C−H:        s1      s3  s4  s5  s6  s7    s2 removed; s4 and s7 unlabelled
+</pre></div>
+</div>
+<p>Both are trained on the same labels, so the only difference is whether the model has seen the text of the held-out sentences:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>C: has seen the held-out text</p></td>
+<td><p><strong>94.3</strong> (93.8–94.8)</p></td>
+<td><p><strong>93.7</strong> (92.9–94.5)</p></td>
+<td><p><strong>72.9</strong> (70.8–74.9)</p></td>
+<td><p><strong>61.6</strong> (54.8–68.9)</p></td>
+<td><p><strong>94.2</strong> (91.7–96.2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>C−H: has not</p></td>
+<td><p><strong>94.3</strong> (93.7–94.8)</p></td>
+<td><p><strong>93.9</strong> (93.1–94.6)</p></td>
+<td><p><strong>72.8</strong> (70.7–74.9)</p></td>
+<td><p><strong>62.4</strong> (55.9–69.0)</p></td>
+<td><p><strong>94.4</strong> (92.2–96.2)</p></td>
+</tr>
+<tr class="row-even"><td><p>Difference</p></td>
+<td><p>0.0 (−0.3 to +0.3)</p></td>
+<td><p>−0.2 (−0.4 to +0.1)</p></td>
+<td><p>+0.1 (−0.8 to +1.0)</p></td>
+<td><p>−0.8 (−3.6 to +2.0)</p></td>
+<td><p>−0.2 (−1.4 to +1.0)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The confidence intervals of all differences include 0, and NER is even lower for C. The medium model gives the same result: C and C−H are within 0.7 points of each other on every metric, and all confidence intervals include 0 (see <a class="reference internal" href="#full-results"><span class="std std-ref">Full results</span></a>). Seeing the test text without labels does not inflate the scores.</p>
+</section>
+<section id="comparison-with-spacy">
+<h2>Comparison with spaCy<a class="headerlink" href="#comparison-with-spacy" title="Permalink to this heading">#</a></h2>
+<p>How do these models compare with spaCy’s transformer model (<code class="docutils literal notranslate"><span class="pre">da_core_news_trf</span></code> 3.8)? spaCy’s Danish models are trained on the DDT train split and tested on the DDT test set, so we score the DaCy medium models on the same test set: all 565 DDT test sentences, processed in their full documents, with the surrounding train and dev sentences as context. We use the models trained on fragments (A), which keep the DDT test set. D contains labelled DDT test sentences, so it cannot be compared.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>spaCy <code class="docutils literal notranslate"><span class="pre">da_core_news_trf</span></code></p></td>
+<td><p><strong>98.4</strong> (98.1–98.6)</p></td>
+<td><p>95.6 (95.1–96.0)</p></td>
+<td><p><strong>86.6</strong> (85.4–87.8)</p></td>
+<td><p><strong>83.4</strong> (78.7–87.4)</p></td>
+<td><p><strong>97.8</strong> (96.6–98.9)</p></td>
+</tr>
+<tr class="row-odd"><td><p>DaCy medium, A: fragments</p></td>
+<td><p><strong>98.4</strong> (98.1–98.7)</p></td>
+<td><p><strong>95.9</strong> (95.5–96.4)</p></td>
+<td><p>85.9 (84.6–87.1)</p></td>
+<td><p><strong>82.9</strong> (78.3–86.9)</p></td>
+<td><p><strong>97.6</strong> (95.9–98.9)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Bold marks the best score in each column and the scores that are not significantly below it.</p>
+<p>Trained on fragments, the DaCy medium recipe is on par with spaCy: it is slightly better at lemmatization (+0.3, 95% CI +0.1 to +0.6) and slightly behind on LAS (−0.8, CI −1.5 to −0.0), and the other differences are not significant. spaCy’s model is trained on an older release of DDT, whose part-of-speech tags and dependencies differ slightly from the version we test on, which may cost it a little on POS and LAS.</p>
+</section>
+<section id="conclusion">
+<h2>Conclusion<a class="headerlink" href="#conclusion" title="Permalink to this heading">#</a></h2>
+<p>Overall there is no option without any issues. Keeping the current DDT split (option A, B, C) inherits the leakage in the DDT split, but remains comparable, while options that define a new split (D) lose that.
+However, after our examination we can at least filter out a few cases. The current default for DDT, single sentence (B), leads to systematic issues in sentence segmentation with A and C being clear upgrades. Similarly, A would not support whole-document annotations in the future so would block us which leaves C and D.
+What remains is a question of comparability with existing models and using C or prevent leakage caused by within document samples (e.g. same entities repeating in train and test) and use D instead. Additionally D has the added benefit that the data structure is simpler with all documents being fully annotated instead of partly annotated.</p>
+<p>Overall the performance differences between the top solutions are minor and would likely come out slightly differently between runs.</p>
+</section>
+<section id="reproducing">
+<h2>Reproducing<a class="headerlink" href="#reproducing" title="Permalink to this heading">#</a></h2>
+<p>The scripts are in <a class="reference external" href="https://github.com/centre-for-humanities-computing/DaCy/tree/main/docs/blog/2026-11-25-train-test-split/scripts"><code class="docutils literal notranslate"><span class="pre">scripts/</span></code></a>, and the held-out sentences are listed in <a class="reference external" href="https://github.com/centre-for-humanities-computing/DaCy/tree/main/docs/blog/2026-11-25-train-test-split/held_out.json"><code class="docutils literal notranslate"><span class="pre">held_out.json</span></code></a>. Internally, the scripts name the training sets B (fragments), C (single sentences), D (whole, unlabelled), D-H, E (whole, new split) and E_sm, and A is the DaCy 1.0.0 data, which is not included in this post; <code class="docutils literal notranslate"><span class="pre">analyze.py</span></code> prints the names used here. The experiment builds on version 2.9.0 of <a class="reference external" href="https://huggingface.co/datasets/chcaa/dacy-data"><code class="docutils literal notranslate"><span class="pre">chcaa/dacy-data</span></code></a>, the data of DaCy 1.0.0. From <code class="docutils literal notranslate"><span class="pre">training/</span></code> in the DaCy repository, with the <code class="docutils literal notranslate"><span class="pre">dacy-data</span></code> submodule:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">POST</span><span class="o">=</span>../docs/blog/2026-11-25-train-test-split
+<span class="nv">OUT</span><span class="o">=</span>../output/train-test-split<span class="w">  </span><span class="c1"># outside docs/, which Sphinx builds</span>
+<span class="nv">CDT_COMMIT</span><span class="o">=</span>f72eb56a05f0105f4f20e242bde2131685240653
+git<span class="w"> </span>-C<span class="w"> </span>dacy-data<span class="w"> </span>checkout<span class="w"> </span>v2.9.0
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>dacy-data<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../<span class="nv">$POST</span>/scripts/cdt_full.py<span class="w"> </span>--commit<span class="w"> </span><span class="nv">$CDT_COMMIT</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../<span class="nv">$POST</span>/scripts/build_training_sets.py<span class="w"> </span>.<span class="w"> </span>../<span class="nv">$OUT</span><span class="o">)</span>
+<span class="nv">$POST</span>/scripts/train_all.sh<span class="w"> </span><span class="nv">$OUT</span>
+uv<span class="w"> </span>run<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>--with<span class="w"> </span><span class="s2">&quot;spacy&gt;=3.8,&lt;3.9&quot;</span><span class="w"> </span>--with<span class="w"> </span>spacy-lookups-data<span class="w"> </span>python<span class="w"> </span><span class="nv">$POST</span>/scripts/evaluate.py<span class="w"> </span><span class="nv">$OUT</span>
+uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>numpy<span class="w"> </span>python<span class="w"> </span><span class="nv">$POST</span>/scripts/analyze.py<span class="w"> </span><span class="nv">$OUT</span>
+</pre></div>
+</div>
+</section>
+<section id="full-results">
+<span id="id1"></span><h2>Full results<a class="headerlink" href="#full-results" title="Permalink to this heading">#</a></h2>
+<details>
+<summary>Show the full results</summary>
+<p>Scores on the 300 held-out sentences, processed in their full documents: the mean over 3 seeds, with 95% confidence intervals from a bootstrap over the 35 held-out documents. Bold marks the best score in each column and the scores that are not significantly below it.</p>
+<section id="smallest-model-dacy-edge">
+<h3>Smallest model (<code class="docutils literal notranslate"><span class="pre">dacy_edge</span></code>)<a class="headerlink" href="#smallest-model-dacy-edge" title="Permalink to this heading">#</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Training data</p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Morph</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A: fragments</p></td>
+<td><p>94.3 (93.8–94.8)</p></td>
+<td><p><strong>93.3</strong> (92.6–94.0)</p></td>
+<td><p>93.8 (93.1–94.5)</p></td>
+<td><p><strong>73.7</strong> (71.6–75.9)</p></td>
+<td><p><strong>63.5</strong> (56.4–71.2)</p></td>
+<td><p><strong>95.1</strong> (92.9–96.7)</p></td>
+</tr>
+<tr class="row-odd"><td><p>B: single sentences</p></td>
+<td><p>94.2 (93.6–94.8)</p></td>
+<td><p><strong>93.3</strong> (92.6–94.0)</p></td>
+<td><p>93.6 (92.8–94.4)</p></td>
+<td><p>67.6 (66.0–69.3)</p></td>
+<td><p>60.1 (53.3–67.4)</p></td>
+<td><p>20.8 (17.9–24.7)</p></td>
+</tr>
+<tr class="row-even"><td><p>C: whole, test unlabelled</p></td>
+<td><p>94.3 (93.8–94.8)</p></td>
+<td><p><strong>93.3</strong> (92.5–94.0)</p></td>
+<td><p>93.7 (92.9–94.5)</p></td>
+<td><p>72.9 (70.8–74.9)</p></td>
+<td><p>61.6 (54.8–68.9)</p></td>
+<td><p>94.2 (91.7–96.2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>C−H: as C, without the test sentences</p></td>
+<td><p>94.3 (93.7–94.8)</p></td>
+<td><p><strong>93.2</strong> (92.4–94.0)</p></td>
+<td><p>93.9 (93.1–94.6)</p></td>
+<td><p>72.8 (70.7–74.9)</p></td>
+<td><p><strong>62.4</strong> (55.9–69.0)</p></td>
+<td><p><strong>94.4</strong> (92.2–96.2)</p></td>
+</tr>
+<tr class="row-even"><td><p>D: whole, fully labelled</p></td>
+<td><p><strong>94.7</strong> (94.1–95.3)</p></td>
+<td><p><strong>93.5</strong> (92.7–94.2)</p></td>
+<td><p><strong>94.3</strong> (93.6–95.0)</p></td>
+<td><p><strong>74.5</strong> (72.6–76.4)</p></td>
+<td><p><strong>62.9</strong> (55.9–70.9)</p></td>
+<td><p><strong>94.6</strong> (92.3–96.4)</p></td>
+</tr>
+<tr class="row-odd"><td><p>D_sm: as D, same size as A</p></td>
+<td><p>94.3 (93.7–94.8)</p></td>
+<td><p>93.1 (92.3–93.8)</p></td>
+<td><p>94.0 (93.2–94.7)</p></td>
+<td><p>73.6 (71.7–75.5)</p></td>
+<td><p><strong>63.1</strong> (56.0–70.8)</p></td>
+<td><p><strong>95.5</strong> (92.7–97.5)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Difference to fragments (A). * marks differences whose 95% confidence interval excludes 0.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Difference</p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Morph</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>B − A</p></td>
+<td><p>-0.1 (-0.4, +0.2)</p></td>
+<td><p>+0.0 (-0.3, +0.3)</p></td>
+<td><p>-0.2 (-0.4, +0.0)</p></td>
+<td><p>-6.1 (-7.3, -4.9)*</p></td>
+<td><p>-3.5 (-7.1, -0.3)*</p></td>
+<td><p>-74.3 (-77.7, -69.8)*</p></td>
+</tr>
+<tr class="row-odd"><td><p>C − A</p></td>
+<td><p>-0.0 (-0.4, +0.3)</p></td>
+<td><p>-0.0 (-0.4, +0.4)</p></td>
+<td><p>-0.1 (-0.4, +0.2)</p></td>
+<td><p>-0.8 (-1.9, +0.3)</p></td>
+<td><p>-2.0 (-4.0, -0.2)*</p></td>
+<td><p>-0.9 (-2.0, +0.2)</p></td>
+</tr>
+<tr class="row-even"><td><p>C−H − A</p></td>
+<td><p>-0.0 (-0.4, +0.3)</p></td>
+<td><p>-0.1 (-0.4, +0.2)</p></td>
+<td><p>+0.0 (-0.2, +0.3)</p></td>
+<td><p>-0.9 (-1.9, +0.0)</p></td>
+<td><p>-1.2 (-3.8, +1.2)</p></td>
+<td><p>-0.7 (-1.6, +0.2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>D − A</p></td>
+<td><p>+0.4 (+0.1, +0.6)*</p></td>
+<td><p>+0.2 (-0.2, +0.5)</p></td>
+<td><p>+0.5 (+0.1, +0.8)*</p></td>
+<td><p>+0.8 (-0.3, +1.8)</p></td>
+<td><p>-0.6 (-2.4, +1.2)</p></td>
+<td><p>-0.5 (-1.2, +0.3)</p></td>
+</tr>
+<tr class="row-even"><td><p>D_sm − A</p></td>
+<td><p>-0.1 (-0.4, +0.2)</p></td>
+<td><p>-0.2 (-0.6, +0.2)</p></td>
+<td><p>+0.2 (-0.1, +0.5)</p></td>
+<td><p>-0.1 (-1.0, +0.8)</p></td>
+<td><p>-0.4 (-3.3, +2.3)</p></td>
+<td><p>+0.4 (-0.6, +1.4)</p></td>
+</tr>
+<tr class="row-odd"><td><p>C − C−H (seeing the test text)</p></td>
+<td><p>+0.0 (-0.3, +0.3)</p></td>
+<td><p>+0.1 (-0.3, +0.4)</p></td>
+<td><p>-0.2 (-0.4, +0.1)</p></td>
+<td><p>+0.1 (-0.8, +1.0)</p></td>
+<td><p>-0.8 (-3.6, +2.0)</p></td>
+<td><p>-0.2 (-1.4, +1.0)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Standard deviation over the 3 seeds:</p>
+<ul class="simple">
+<li><p>A: POS 0.17, Morph 0.21, Lemma 0.04, LAS 0.45, NER F 1.45, Sentence F 0.55</p></li>
+<li><p>B: POS 0.07, Morph 0.10, Lemma 0.08, LAS 0.25, NER F 0.92, Sentence F 0.06</p></li>
+<li><p>C: POS 0.14, Morph 0.11, Lemma 0.07, LAS 0.49, NER F 3.21, Sentence F 0.12</p></li>
+<li><p>C−H: POS 0.11, Morph 0.13, Lemma 0.25, LAS 0.31, NER F 1.21, Sentence F 0.60</p></li>
+<li><p>D: POS 0.13, Morph 0.20, Lemma 0.09, LAS 0.48, NER F 0.64, Sentence F 0.53</p></li>
+<li><p>D_sm: POS 0.22, Morph 0.14, Lemma 0.08, LAS 0.36, NER F 1.13, Sentence F 0.33</p></li>
+</ul>
+</section>
+<section id="medium-model-dacy-medium">
+<h3>Medium model (<code class="docutils literal notranslate"><span class="pre">dacy_medium</span></code>)<a class="headerlink" href="#medium-model-dacy-medium" title="Permalink to this heading">#</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Training data</p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Morph</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A: fragments</p></td>
+<td><p><strong>98.5</strong> (98.2–98.9)</p></td>
+<td><p><strong>98.3</strong> (97.8–98.7)</p></td>
+<td><p>96.0 (95.3–96.6)</p></td>
+<td><p><strong>86.3</strong> (84.7–88.0)</p></td>
+<td><p>79.8 (72.2–86.3)</p></td>
+<td><p><strong>96.5</strong> (93.3–98.6)</p></td>
+</tr>
+<tr class="row-odd"><td><p>B: single sentences</p></td>
+<td><p>98.4 (98.0–98.7)</p></td>
+<td><p><strong>98.2</strong> (97.7–98.6)</p></td>
+<td><p>95.5 (94.8–96.2)</p></td>
+<td><p>80.0 (78.5–81.5)</p></td>
+<td><p>78.4 (69.6–85.9)</p></td>
+<td><p>25.6 (22.2–29.9)</p></td>
+</tr>
+<tr class="row-even"><td><p>C: whole, test unlabelled</p></td>
+<td><p><strong>98.3</strong> (97.6–98.8)</p></td>
+<td><p><strong>98.0</strong> (97.3–98.6)</p></td>
+<td><p>95.7 (94.9–96.4)</p></td>
+<td><p>85.0 (83.0–86.9)</p></td>
+<td><p>80.3 (72.5–87.2)</p></td>
+<td><p>94.3 (90.3–97.3)</p></td>
+</tr>
+<tr class="row-odd"><td><p>C−H: as C, without the test sentences</p></td>
+<td><p>98.4 (98.0–98.7)</p></td>
+<td><p><strong>98.1</strong> (97.6–98.5)</p></td>
+<td><p>95.7 (95.0–96.5)</p></td>
+<td><p>85.0 (83.3–86.8)</p></td>
+<td><p>80.0 (72.2–86.8)</p></td>
+<td><p>95.0 (92.1–97.3)</p></td>
+</tr>
+<tr class="row-even"><td><p>D: whole, fully labelled</p></td>
+<td><p><strong>98.6</strong> (98.3–98.9)</p></td>
+<td><p><strong>98.2</strong> (97.8–98.7)</p></td>
+<td><p><strong>96.2</strong> (95.6–96.8)</p></td>
+<td><p><strong>86.8</strong> (85.2–88.4)</p></td>
+<td><p><strong>83.0</strong> (75.6–89.1)</p></td>
+<td><p><strong>96.9</strong> (94.6–98.6)</p></td>
+</tr>
+<tr class="row-odd"><td><p>D_sm: as D, same size as A</p></td>
+<td><p><strong>98.6</strong> (98.3–98.9)</p></td>
+<td><p><strong>98.3</strong> (97.8–98.6)</p></td>
+<td><p><strong>96.3</strong> (95.6–96.9)</p></td>
+<td><p><strong>86.4</strong> (84.6–88.1)</p></td>
+<td><p><strong>82.4</strong> (74.1–89.5)</p></td>
+<td><p><strong>96.6</strong> (94.2–98.4)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Difference to fragments (A). * marks differences whose 95% confidence interval excludes 0.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="colwidths-auto docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Difference</p></th>
+<th class="head"><p>POS</p></th>
+<th class="head"><p>Morph</p></th>
+<th class="head"><p>Lemma</p></th>
+<th class="head"><p>LAS</p></th>
+<th class="head"><p>NER F</p></th>
+<th class="head"><p>Sentence F</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>B − A</p></td>
+<td><p>-0.2 (-0.3, -0.0)*</p></td>
+<td><p>-0.1 (-0.3, +0.1)</p></td>
+<td><p>-0.5 (-0.7, -0.2)*</p></td>
+<td><p>-6.3 (-7.2, -5.4)*</p></td>
+<td><p>-1.4 (-4.4, +1.7)</p></td>
+<td><p>-70.9 (-75.3, -65.5)*</p></td>
+</tr>
+<tr class="row-odd"><td><p>C − A</p></td>
+<td><p>-0.2 (-0.8, +0.1)</p></td>
+<td><p>-0.2 (-0.7, +0.1)</p></td>
+<td><p>-0.3 (-0.5, -0.1)*</p></td>
+<td><p>-1.3 (-2.6, -0.4)*</p></td>
+<td><p>+0.6 (-1.2, +2.5)</p></td>
+<td><p>-2.2 (-5.8, +0.2)</p></td>
+</tr>
+<tr class="row-even"><td><p>C−H − A</p></td>
+<td><p>-0.2 (-0.4, +0.1)</p></td>
+<td><p>-0.2 (-0.4, +0.0)</p></td>
+<td><p>-0.2 (-0.4, -0.0)*</p></td>
+<td><p>-1.3 (-2.1, -0.6)*</p></td>
+<td><p>+0.2 (-1.3, +1.8)</p></td>
+<td><p>-1.6 (-3.1, -0.2)*</p></td>
+</tr>
+<tr class="row-odd"><td><p>D − A</p></td>
+<td><p>+0.0 (-0.1, +0.2)</p></td>
+<td><p>-0.0 (-0.2, +0.2)</p></td>
+<td><p>+0.3 (+0.0, +0.5)*</p></td>
+<td><p>+0.5 (-0.1, +1.1)</p></td>
+<td><p>+3.3 (+1.4, +5.2)*</p></td>
+<td><p>+0.4 (-0.4, +1.4)</p></td>
+</tr>
+<tr class="row-even"><td><p>D_sm − A</p></td>
+<td><p>+0.0 (-0.2, +0.3)</p></td>
+<td><p>-0.0 (-0.2, +0.2)</p></td>
+<td><p>+0.3 (+0.0, +0.6)*</p></td>
+<td><p>+0.0 (-0.6, +0.6)</p></td>
+<td><p>+2.6 (+0.5, +4.7)*</p></td>
+<td><p>+0.0 (-0.9, +1.1)</p></td>
+</tr>
+<tr class="row-odd"><td><p>C − C−H (seeing the test text)</p></td>
+<td><p>-0.1 (-0.6, +0.3)</p></td>
+<td><p>-0.0 (-0.5, +0.3)</p></td>
+<td><p>-0.1 (-0.3, +0.2)</p></td>
+<td><p>-0.0 (-1.1, +0.8)</p></td>
+<td><p>+0.3 (-1.1, +1.8)</p></td>
+<td><p>-0.7 (-3.6, +1.3)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Standard deviation over the 3 seeds:</p>
+<ul class="simple">
+<li><p>A: POS 0.05, Morph 0.10, Lemma 0.13, LAS 0.66, NER F 1.02, Sentence F 0.40</p></li>
+<li><p>B: POS 0.20, Morph 0.17, Lemma 0.05, LAS 0.34, NER F 0.86, Sentence F 5.97</p></li>
+<li><p>C: POS 0.11, Morph 0.14, Lemma 0.02, LAS 0.31, NER F 0.72, Sentence F 1.50</p></li>
+<li><p>C−H: POS 0.10, Morph 0.08, Lemma 0.14, LAS 0.32, NER F 0.35, Sentence F 0.29</p></li>
+<li><p>D: POS 0.09, Morph 0.06, Lemma 0.03, LAS 0.34, NER F 1.17, Sentence F 0.53</p></li>
+<li><p>D_sm: POS 0.04, Morph 0.07, Lemma 0.04, LAS 0.03, NER F 0.50, Sentence F 0.33</p></li>
+</ul>
+</details>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../2026-10-02-dacy-v2-9-0/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Announcing DaCy v2.9.0: Efficient models and simpler dependencies</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Blog</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Kenneth Enevoldsen
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/centre-for-humanities-computing/dacy" aria-label="GitHub">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Choosing training splits for DaCy</a><ul>
+<li><a class="reference internal" href="#the-options">The options</a></li>
+<li><a class="reference internal" href="#how-much-does-the-split-matter">How much does the split matter?</a></li>
+<li><a class="reference internal" href="#do-the-results-hold-for-a-transformer-model">Do the results hold for a transformer model?</a></li>
+<li><a class="reference internal" href="#does-seeing-the-unlabelled-test-text-inflate-scores">Does seeing the unlabelled test text inflate scores?</a></li>
+<li><a class="reference internal" href="#comparison-with-spacy">Comparison with spaCy</a></li>
+<li><a class="reference internal" href="#conclusion">Conclusion</a></li>
+<li><a class="reference internal" href="#reproducing">Reproducing</a></li>
+<li><a class="reference internal" href="#full-results">Full results</a><ul>
+<li><a class="reference internal" href="#smallest-model-dacy-edge">Smallest model (<code class="docutils literal notranslate"><span class="pre">dacy_edge</span></code>)</a></li>
+<li><a class="reference internal" href="#medium-model-dacy-medium">Medium model (<code class="docutils literal notranslate"><span class="pre">dacy_medium</span></code>)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+    <script src="../../_static/jquery.js"></script>
+    <script src="../../_static/underscore.js"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/sphinx_highlight.js"></script>
+    <script src="../../_static/scripts/furo.js"></script>
+    <script src="../../_static/clipboard.min.js"></script>
+    <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/design-tabs.js"></script>
+    </body>
+</html>

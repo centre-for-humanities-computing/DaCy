@@ -1,0 +1,6 @@
+/* Date and authors below a blog post's title (see _templates/page.html). */
+.blog-byline {
+  color: var(--color-foreground-secondary);
+  font-size: var(--font-size--small);
+  margin-top: -0.5rem;
+}
