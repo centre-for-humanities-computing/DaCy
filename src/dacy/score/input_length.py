@@ -1,6 +1,7 @@
 """Contains functions for testing the performance of models on varying input
 length."""
 
+import warnings
 from collections.abc import Callable
 from typing import Union
 
@@ -22,6 +23,22 @@ def n_sents_score(
 ) -> pd.DataFrame:
     """scores the performance of a given model on examples of a given number of
     sentences.
+
+    .. deprecated::
+        Use :func:`dacy.score.score` with the ``sentence_chunk_augmenter_v1`` augmenter
+        from `augmenty <https://github.com/KennethEnevoldsen/augmenty>`_ (>=2.0.1)
+        instead, which works with any corpus, e.g. the whole documents of
+        :func:`dacy.datasets.load_dacy_data`::
+
+            import augmenty
+            from dacy.datasets import load_dacy_data
+            from dacy.score import score
+
+            test = load_dacy_data("dane", splits="test")
+            augmenters = [
+                augmenty.load("sentence_chunk_augmenter_v1", n_sents=n) for n in [1, 5]
+            ]
+            scores = score(test, apply_fn=nlp, augmenters=augmenters)
 
     Args:
         n_sents (Union[int, list[int]]): Number of sentences which the performance
@@ -47,6 +64,13 @@ def n_sents_score(
         pandas.DataFrame: returns a pandas dataframe containing the performance metrics.
     """
 
+    warnings.warn(
+        "dacy.score.n_sents_score() is deprecated and will be removed in a future version. "
+        "Use dacy.score.score() with augmenty's sentence_chunk_augmenter_v1 (augmenty>=2.0.1) "
+        "instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     dataset_fn = {"dane": dane}
     if isinstance(n_sents, int):
         n_sents = [n_sents]
@@ -54,7 +78,9 @@ def n_sents_score(
     for i, n in enumerate(n_sents):
         if verbose is True:
             msg.info(f"Calculating score using {n} sentences")
-        corpus = dataset_fn[dataset](splits=split, n_sents=n, **kwargs)  # type: ignore
+        with warnings.catch_warnings():  # dane() is deprecated as well
+            warnings.simplefilter("ignore", DeprecationWarning)
+            corpus = dataset_fn[dataset](splits=split, n_sents=n, **kwargs)  # type: ignore
         scores_ = score(corpus, apply_fn=apply_fn, score_fn=score_fn, **kwargs)  # type: ignore
         scores = pd.concat([scores, scores_]) if i != 0 else scores_  # noqa
     return scores

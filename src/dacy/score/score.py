@@ -87,8 +87,8 @@ def score(  # noqa
 
     Example:
         >>> from spacy.training.augment import create_lower_casing_augmenter
-        >>> from dacy.datasets import dane
-        >>> test = dane(splits=["test")
+        >>> from dacy.datasets import load_dacy_data
+        >>> test = load_dacy_data("dane", splits="test")
         >>> nlp = dacy.load("da_dacy_small_tft-0.0.0")
         >>> scores = score(test, augmenter=[create_lower_casing_augmenter(0.5)],
         >>>                apply_fn = nlp)
