@@ -7,10 +7,16 @@ import dacy
 from dacy.datasets import load_dacy_data
 from dacy.resources import female_names, male_names, muslim_names
 
+skip_dane = pytest.mark.skip(
+    reason="DaNE download from sciencedata.dk times out on CI runners. See "
+    "https://github.com/centre-for-humanities-computing/DaCy/issues/333"
+)
 
-def test_load_dacy_data():
-    train, dev, test = load_dacy_data("default")  # type: ignore
-    for d in [train, dev, test]:
+@skip_dane
+def test_dane():
+    train, dev, test = dane(open_unverified_connection=True)  # type: ignore
+    all_ = dacy.datasets.dane(splits=["all"])  # type: ignore
+    for d in [train, dev, test, all_]:
         assert isinstance(d, Corpus)
 
     nlp = Danish()
