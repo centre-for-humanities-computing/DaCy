@@ -37,6 +37,7 @@ dependencies = [
   "spacy[transformers]>=3.2.0",
   "pandas>=1.0.0",
   "tqdm>=4.42.1",
+  "huggingface-hub>=0.20.0",
 ]
 license = "Apache-2.0"
 license-files = ["LICENSE"]

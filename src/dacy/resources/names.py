@@ -11,9 +11,11 @@ def load_names(
     gender: str | None = None,
     min_prop_gender: float = 0,
 ) -> dict[str, list[str]]:
-    """Loads the names lookup table. Danish are from Danmarks statistik (2021).
-    Muslim names are from Meldgaard (2005),
-    https://nors.ku.dk/publikationer/webpublikationer/muslimske_fornavne/.
+    """Loads the names lookup table. Danish names are from Danmarks Statistik (2021)
+    and Danskernes navne (http://www.danskernesnavne.navneforskning.ku.dk). Muslim
+    first names are from Meldgaard (2005),
+    https://nors.ku.dk/publikationer/webpublikationer/muslimske_fornavne/, and Muslim
+    last names from https://www.familyeducation.com/baby-names/browse-origin/surname/muslim.
 
     Args:
         min_count: Minimum number of occurrences of the name for it to
@@ -67,8 +69,10 @@ def muslim_names() -> dict[str, list[str]]:
 
     Returns:
         A dictionary of Muslim names containing the keys "first_name" and
-        "last_name". The list is derived from Meldgaard (2005),
-        https://nors.ku.dk/publikationer/webpublikationer/muslimske_fornavne/.
+        "last_name". The first names are derived from Meldgaard (2005),
+        https://nors.ku.dk/publikationer/webpublikationer/muslimske_fornavne/, and the
+        last names from
+        https://www.familyeducation.com/baby-names/browse-origin/surname/muslim.
 
     Example:
         >>> from dacy.resources import muslim_names
@@ -84,8 +88,8 @@ def danish_names() -> dict[str, list[str]]:
 
     Returns:
         A dictionary of Danish names containing the keys
-        "first_name" and "last_name". The list is derived from Danmarks statistik
-        (2021).
+        "first_name" and "last_name". The list is derived from Danmarks Statistik
+        (2021) and Danskernes navne (http://www.danskernesnavne.navneforskning.ku.dk).
 
     Example:
         >>> from dacy.resources import danish_names
@@ -101,7 +105,8 @@ def female_names() -> dict[str, list[str]]:
 
     Returns:
         A dictionary of names containing the keys "first_name" and "last_name".
-        The list is derived from Danmarks statistik (2021).
+        The list is derived from Danmarks Statistik (2021) and Danskernes navne
+        (http://www.danskernesnavne.navneforskning.ku.dk).
 
     Example:
         >>> from dacy.resources import female_names
@@ -117,7 +122,8 @@ def male_names() -> dict[str, list[str]]:
 
     Returns:
         A dictionary of names containing the keys "first_name" and "last_name".
-        The list is derived from Danmarks statistik (2021).
+        The list is derived from Danmarks Statistik (2021) and Danskernes navne
+        (http://www.danskernesnavne.navneforskning.ku.dk).
 
     Example:
         >>> from dacy.resources import male_names
