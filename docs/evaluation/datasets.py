@@ -11,25 +11,25 @@ from datasets import load_dataset
 from spacy.tokens import Doc
 from spacy.training import Example
 
-from .augmentations import get_gender_bias_augmenters, get_robustness_augmenters
+from .augmentations import get_gender_bias_augmenters, get_robustness_augmenters, get_robustness_augmenters_pos
 
 datasets = catalogue.create("dacy", "datasets")
 
 # Fix for augmenty's WordNet synonym augmenter on Python >= 3.11:
 # it calls random.sample() on a set, which newer Python rejects.
-import random as _random
-import augmenty.token.replace as _aug_replace
+# import random as _random
+# import augmenty.token.replace as _aug_replace
+# 
+# class _SetSafeRandom:
+#     def __getattr__(self, name):
+#         return getattr(_random, name)
+# 
+#     def sample(self, population, k, **kwargs):
+#         if isinstance(population, (set, frozenset, dict)):
+#             population = sorted(population)
+#         return _random.sample(population, k, **kwargs)
 
-class _SetSafeRandom:
-    def __getattr__(self, name):
-        return getattr(_random, name)
-
-    def sample(self, population, k, **kwargs):
-        if isinstance(population, (set, frozenset, dict)):
-            population = sorted(population)
-        return _random.sample(population, k, **kwargs)
-
-_aug_replace.random = _SetSafeRandom()
+# _aug_replace.random = _SetSafeRandom()
 
 @datasets.register("dane")
 def dane() -> dict[str, list[Example]]:
@@ -138,7 +138,7 @@ def dacy_data(**kwargs: Any) -> dict[str, list[Example]]:
 
 @datasets.register("robustness_dacy_data")
 def dacy_data_robustness() -> dict[str, list[Example]]:
-    return {"test": augment_dataset("dacy_data", augmenters=get_robustness_augmenters())}
+    return {"test": augment_dataset("dacy_data", augmenters=get_robustness_augmenters_pos())}
 
 @datasets.register("hist_pos_dk")
 def hist_pos_dk(**kwargs: Any) -> dict[str, list[Example]]:
