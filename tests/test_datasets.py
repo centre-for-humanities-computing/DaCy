@@ -7,16 +7,10 @@ import dacy
 from dacy.datasets import load_dacy_data
 from dacy.resources import female_names, male_names, muslim_names
 
-skip_dane = pytest.mark.skip(
-    reason="DaNE download from sciencedata.dk times out on CI runners. See "
-    "https://github.com/centre-for-humanities-computing/DaCy/issues/333"
-)
 
-@skip_dane
-def test_dane():
-    train, dev, test = dane(open_unverified_connection=True)  # type: ignore
-    all_ = dacy.datasets.dane(splits=["all"])  # type: ignore
-    for d in [train, dev, test, all_]:
+def test_load_dacy_data():
+    train, dev, test = load_dacy_data("default")  # type: ignore
+    for d in [train, dev, test]:
         assert isinstance(d, Corpus)
 
     nlp = Danish()
@@ -32,6 +26,14 @@ def test_load_dacy_data_version():
 
     all_ = load_dacy_data("dacoref", splits="all", revision="v2.10.0")
     assert sum(1 for _ in all_(Danish())) == 341
+
+
+def test_load_dacy_data_metadata():
+    test = load_dacy_data("default", splits="test", revision="v2.12.0")
+    docs = [e.reference for e in test(Danish())]
+    assert len(docs) == 58
+    assert sum(len(d) for d in docs) == 10132  # at least 10K words, as required by UD
+    assert set(docs[0]._.metadata) == {"domain", "medium", "genre", "topic"}
 
 
 def test_dane():

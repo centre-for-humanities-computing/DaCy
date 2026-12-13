@@ -1,8 +1,8 @@
 """
 Build a spacy-llm `spacy.NER.v3` few-shot YAML skeleton from a gold .spacy corpus.
 
-Selects sentences from a DocBin under per-label quotas (MISC-heavy by default, 
-but can be changed as per usage), writes their gold entities as positive spans, 
+Selects sentences from a DocBin under per-label quotas (MISC-heavy by default,
+but can be changed as per usage), writes their gold entities as positive spans,
 adds heuristic distractors as `==NONE==` spans, and leaves every `reason` field
 blank for the user to fill in.
 
@@ -12,6 +12,7 @@ Usage:
     python scripts/build_fewshot.py TRAIN_DATA.spacy -o assets/dane_fewshot.yml
     python scripts/build_fewshot.py TRAIN_DATA.spacy --quota MISC=8,PER=3,LOC=3,ORG=3
 """
+
 import argparse
 import json
 import random
@@ -145,7 +146,9 @@ def main():
         help="Per-label target counts (default: MISC-heavy)",
     )
     p.add_argument("--n-empty", type=int, default=2, help="Entity-free sentences")
-    p.add_argument("--n-distractors", type=int, default=2, help="Max ==NONE== per sentence")
+    p.add_argument(
+        "--n-distractors", type=int, default=2, help="Max ==NONE== per sentence"
+    )
     p.add_argument("--min-tokens", type=int, default=6)
     p.add_argument("--max-tokens", type=int, default=30)
     p.add_argument("--seed", type=int, default=0)
@@ -170,7 +173,10 @@ def main():
     print(f"Wrote {len(selected)} examples to {args.output}")
     print(f"Label counts: {dict(sorted(counts.items()))}")
     if unmet:
-        print(f"WARNING: quota not met for {unmet} — loosen the length filter", file=sys.stderr)
+        print(
+            f"WARNING: quota not met for {unmet} — loosen the length filter",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

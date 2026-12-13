@@ -65,12 +65,17 @@ def github_json(url: str, accept: str = "application/vnd.github+json") -> str:
 
 def download_texts(ref: str) -> tuple[str, dict[str, str]]:
     """The commit of CDT and its raw Danish texts by document number."""
-    commit = github_json(f"{API_URL}/commits/{ref}", accept="application/vnd.github.sha").strip()
+    commit = github_json(
+        f"{API_URL}/commits/{ref}", accept="application/vnd.github.sha"
+    ).strip()
     tree = json.loads(github_json(f"{API_URL}/git/trees/{commit}?recursive=1"))["tree"]
     texts = {}
     for item in tree:
         if match := TEXT_FILE.fullmatch(item["path"]):
-            path = download(RAW_URL.format(commit=commit, path=item["path"]), ASSETS / "cdt" / commit / item["path"])
+            path = download(
+                RAW_URL.format(commit=commit, path=item["path"]),
+                ASSETS / "cdt" / commit / item["path"],
+            )
             texts[match.group(1)] = path.read_text(encoding="utf-8", errors="replace")
     return commit, texts
 
@@ -80,10 +85,14 @@ def normalize(text: str) -> str:
 
 
 def find(texts: dict[str, str], query: str) -> list[tuple[str, int]]:
-    return [(number, text.find(query)) for number, text in texts.items() if query in text]
+    return [
+        (number, text.find(query)) for number, text in texts.items() if query in text
+    ]
 
 
-def place(sentences: list[Doc], texts: dict[str, str], dacoref_doc: dict[str, str]) -> dict[str, tuple[str, int]]:
+def place(
+    sentences: list[Doc], texts: dict[str, str], dacoref_doc: dict[str, str]
+) -> dict[str, tuple[str, int]]:
     """Map each sent_id to a document number and position in its text."""
     texts = {number: normalize(text) for number, text in texts.items()}
     placement, counts = {}, defaultdict(int)
@@ -97,8 +106,14 @@ def place(sentences: list[Doc], texts: dict[str, str], dacoref_doc: dict[str, st
             counts["dacoref"] += 1
             continue
         if len(matches) != 1:
-            affix_matches = {m for affix in (query[:AFFIX_LENGTH], query[-AFFIX_LENGTH:]) for m in find(texts, affix)}
-            matches = list(affix_matches) if len({n for n, _ in affix_matches}) == 1 else []
+            affix_matches = {
+                m
+                for affix in (query[:AFFIX_LENGTH], query[-AFFIX_LENGTH:])
+                for m in find(texts, affix)
+            }
+            matches = (
+                list(affix_matches) if len({n for n, _ in affix_matches}) == 1 else []
+            )
             counts["affix" if matches else "unplaced"] += 1
         else:
             counts["text"] += 1
@@ -108,7 +123,9 @@ def place(sentences: list[Doc], texts: dict[str, str], dacoref_doc: dict[str, st
     return placement
 
 
-def coref_mentions(dacoref: dict[str, list[Doc]]) -> dict[str, list[list[tuple[str, int, int]]]]:
+def coref_mentions(
+    dacoref: dict[str, list[Doc]],
+) -> dict[str, list[list[tuple[str, int, int]]]]:
     """The coreference clusters of each DaCoref document as (sent_id, start, end) in the sentence."""
     clusters = {}
     for docs in dacoref.values():
@@ -119,7 +136,9 @@ def coref_mentions(dacoref: dict[str, list[Doc]]) -> dict[str, list[list[tuple[s
             for key in sorted(k for k in doc.spans if k.startswith("coref_clusters_")):
                 mentions = []
                 for span in doc.spans[key]:
-                    index = max(i for i, start in enumerate(sent_starts) if start <= span.start)
+                    index = max(
+                        i for i, start in enumerate(sent_starts) if start <= span.start
+                    )
                     start = span.start - sent_starts[index]
                     mentions.append((doc._.sent_ids[index], start, start + len(span)))
                 doc_clusters.append(mentions)
@@ -129,17 +148,25 @@ def coref_mentions(dacoref: dict[str, list[Doc]]) -> dict[str, list[list[tuple[s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--commit", default="master", help="Commit or branch of CDT (default: master)")
+    parser.add_argument(
+        "--commit", default="master", help="Commit or branch of CDT (default: master)"
+    )
     commit, texts = download_texts(parser.parse_args().commit)
 
     dacoref = read_subset("dacoref")
-    dacoref_doc = {s: d._.doc_id for docs in dacoref.values() for d in docs for s in d._.sent_ids}
-    number_to_doc_id = {doc_id.split("/")[1]: doc_id for doc_id in set(dacoref_doc.values())}
+    dacoref_doc = {
+        s: d._.doc_id for docs in dacoref.values() for d in docs for s in d._.sent_ids
+    }
+    number_to_doc_id = {
+        doc_id.split("/")[1]: doc_id for doc_id in set(dacoref_doc.values())
+    }
     domains = {d._.doc_id: d._.domain for docs in dacoref.values() for d in docs}
     clusters = coref_mentions(dacoref)
 
     sentences = [doc for docs in read_subset("dane").values() for doc in docs]
-    placement = place(sentences, texts, {s: d.split("/")[1] for s, d in dacoref_doc.items()})
+    placement = place(
+        sentences, texts, {s: d.split("/")[1] for s, d in dacoref_doc.items()}
+    )
 
     # group by (document, DDT split), ordered by the position in the text
     groups: dict[tuple[str, str], list[tuple[int, Doc]]] = defaultdict(list)
@@ -161,7 +188,9 @@ def main() -> None:
             doc._.domain = domains.get(doc_id)
         starts = dict(zip(sent_ids, [sent.start for sent in doc.sents], strict=True))
         for i, cluster in enumerate(clusters.get(doc_id, [])):
-            spans = [doc[starts[s] + a : starts[s] + b] for s, a, b in cluster if s in starts]
+            spans = [
+                doc[starts[s] + a : starts[s] + b] for s, a, b in cluster if s in starts
+            ]
             if len(spans) >= 2:
                 doc.spans[f"coref_clusters_{i}"] = spans
         docs[split].append(doc)

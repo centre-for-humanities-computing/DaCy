@@ -14,8 +14,8 @@ REPOSITORY = "chcaa/dacy-data"
 SUBSETS = ("default", "ddt", "dane", "dacoref", "daned")
 SPLITS = ("train", "dev", "test")
 
-# metadata stored on the documents of the dataset
-for _extension in ("sent_id", "sent_ids", "doc_id", "domain"):
+# metadata stored on the documents of the dataset ("domain" in versions before 2.12.0)
+for _extension in ("sent_id", "sent_ids", "doc_id", "domain", "metadata"):
     if not Doc.has_extension(_extension):
         Doc.set_extension(_extension, default=None)
 
@@ -74,8 +74,11 @@ def load_dacy_data(
     Dependency Treebank (DDT) with named entities (DaNE), coreference (DaCoref) and
     entity linking (DaNED). From version 2.10.0, all subsets are whole documents
     with a document-level split, which differs from the standard DDT and DaNE
-    splits. Version 2.9.0 has the standard splits (one sentence per document in
-    the "ddt" and "dane" subsets).
+    splits. From version 2.12.0, the split follows the recommendations of
+    Universal Dependencies, and each document has its metadata in
+    ``doc._.metadata``: its PAROLE medium, genre and topic, and its DaCoref domain.
+    Version 2.9.0 has the standard splits (one sentence per document in the "ddt"
+    and "dane" subsets).
 
     Args:
         subset: The subset of the dataset:

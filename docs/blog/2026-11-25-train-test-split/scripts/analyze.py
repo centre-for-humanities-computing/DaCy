@@ -35,7 +35,9 @@ METRICS = {
     "Lemma": lambda t: t["lemma"] / t["tok"],
     "LAS": lambda t: t["las"] / t["dep"],
     "NER F": lambda t: 2 * t["ent_tp"] / (2 * t["ent_tp"] + t["ent_fp"] + t["ent_fn"]),
-    "Sentence F": lambda t: 2 * t["sent_tp"] / (2 * t["sent_tp"] + t["sent_fp"] + t["sent_fn"]),
+    "Sentence F": lambda t: 2
+    * t["sent_tp"]
+    / (2 * t["sent_tp"] + t["sent_fp"] + t["sent_fn"]),
 }
 
 
@@ -71,24 +73,54 @@ def main() -> None:
     rng = np.random.default_rng(0)
     n_docs = max(doc_of.values()) + 1
     idx = np.vstack([np.arange(n_docs), rng.integers(0, n_docs, size=(N_BOOT, n_docs))])
-    s = {name: {m: 100 * v for m, v in samples(name, idx).items()} for name in TRAINING_SETS}
+    s = {
+        name: {m: 100 * v for m, v in samples(name, idx).items()}
+        for name in TRAINING_SETS
+    }
     names = list(METRICS)
-    lines = ["| Training data | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+    lines = [
+        "| Training data | " + " | ".join(names) + " |",
+        "|---|" + "---|" * len(names),
+    ]
     for name, label in TRAINING_SETS.items():
-        lines.append(f"| {label} | " + " | ".join(fmt_ci(s[name][m]) for m in names) + " |")
-    lines += ["", "Difference to fragments (A). * marks differences whose 95% confidence interval excludes 0.", ""]
-    lines += ["| Difference | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+        lines.append(
+            f"| {label} | " + " | ".join(fmt_ci(s[name][m]) for m in names) + " |"
+        )
+    lines += [
+        "",
+        "Difference to fragments (A). * marks differences whose 95% confidence interval excludes 0.",
+        "",
+    ]
+    lines += [
+        "| Difference | " + " | ".join(names) + " |",
+        "|---|" + "---|" * len(names),
+    ]
     for name in TRAINING_SETS:
         if name != "B":
-            lines.append(f"| {SHORT[name]} − A | " + " | ".join(fmt_ci(s[name][m] - s["B"][m], True) for m in names) + " |")
-    lines.append("| C − C−H (seeing the test text) | "
-                 + " | ".join(fmt_ci(s["D"][m] - s["D-H"][m], True) for m in names) + " |")
+            lines.append(
+                f"| {SHORT[name]} − A | "
+                + " | ".join(fmt_ci(s[name][m] - s["B"][m], True) for m in names)
+                + " |"
+            )
+    lines.append(
+        "| C − C−H (seeing the test text) | "
+        + " | ".join(fmt_ci(s["D"][m] - s["D-H"][m], True) for m in names)
+        + " |"
+    )
     lines += ["", "Standard deviation over the 3 seeds:", ""]
     for name in TRAINING_SETS:
         arr, keys = per_document(name)
-        per_seed = {m: [100 * METRICS[m]({k: arr[i, :, j].sum() for j, k in enumerate(keys)}) for i in range(len(SEEDS))]
-                    for m in names}
-        lines.append(f"- {SHORT[name]}: " + ", ".join(f"{m} {np.std(v):.2f}" for m, v in per_seed.items()))
+        per_seed = {
+            m: [
+                100 * METRICS[m]({k: arr[i, :, j].sum() for j, k in enumerate(keys)})
+                for i in range(len(SEEDS))
+            ]
+            for m in names
+        }
+        lines.append(
+            f"- {SHORT[name]}: "
+            + ", ".join(f"{m} {np.std(v):.2f}" for m, v in per_seed.items())
+        )
     text = "\n".join(lines)
     (X / "results.md").write_text(text + "\n")
     print(text)
