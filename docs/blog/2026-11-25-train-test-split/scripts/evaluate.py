@@ -44,7 +44,11 @@ def score_range(gold, pred, start, end, with_sents):
             s["las"] += g.head.i == p.head.i and g.dep_.lower() == p.dep_.lower()
     g_ents = {(e.start, e.end, e.label_) for e in gold.ents if start <= e.start < end}
     p_ents = {(e.start, e.end, e.label_) for e in pred.ents if start <= e.start < end}
-    s["ent_tp"], s["ent_fp"], s["ent_fn"] = len(g_ents & p_ents), len(p_ents - g_ents), len(g_ents - p_ents)
+    s["ent_tp"], s["ent_fp"], s["ent_fn"] = (
+        len(g_ents & p_ents),
+        len(p_ents - g_ents),
+        len(g_ents - p_ents),
+    )
     if with_sents:
         p_starts = {i for i in range(start, end) if pred[i].is_sent_start}
         s["sent_tp"] = int(start in p_starts)
@@ -54,7 +58,14 @@ def score_range(gold, pred, start, end, with_sents):
 
 
 def run(nlp, gold_docs):
-    inputs = [Doc(nlp.vocab, words=[t.text for t in d], spaces=[bool(t.whitespace_) for t in d]) for d in gold_docs]
+    inputs = [
+        Doc(
+            nlp.vocab,
+            words=[t.text for t in d],
+            spaces=[bool(t.whitespace_) for t in d],
+        )
+        for d in gold_docs
+    ]
     return list(nlp.pipe(inputs))
 
 
@@ -64,7 +75,9 @@ def main() -> None:
     if spacy.prefer_gpu():
         print("using GPU", flush=True)
     names = sys.argv[2:]
-    models = [(n, n) for n in names] or [(m.parent.name, m) for m in sorted((X / "runs").glob("*/model-last"))]
+    models = [(n, n) for n in names] or [
+        (m.parent.name, m) for m in sorted((X / "runs").glob("*/model-last"))
+    ]
     results = {}
     for name, model in models:
         nlp = spacy.load(model)
@@ -72,7 +85,9 @@ def main() -> None:
 
         sentences = load(X / "data" / "eval_H_sentences.spacy", nlp.vocab)
         for gold, pred in zip(sentences, run(nlp, sentences), strict=True):
-            out["sentence"][gold._.sent_id] = score_range(gold, pred, 0, len(gold), with_sents=False)
+            out["sentence"][gold._.sent_id] = score_range(
+                gold, pred, 0, len(gold), with_sents=False
+            )
 
         documents = load(X / "data" / "eval_H_documents.spacy", nlp.vocab)
         for gold, pred in zip(documents, run(nlp, documents), strict=True):
@@ -80,11 +95,15 @@ def main() -> None:
             assert len(sents) == len(gold._.sent_ids)
             for sent, sent_id in zip(sents, gold._.sent_ids, strict=True):
                 if sent_id in H:
-                    out["context"][sent_id] = score_range(gold, pred, sent.start, sent.end, with_sents=True)
+                    out["context"][sent_id] = score_range(
+                        gold, pred, sent.start, sent.end, with_sents=True
+                    )
         assert len(out["sentence"]) == len(out["context"]) == len(H), name
         results[name] = out
         print("scored", name, flush=True)
-    (X / ("scores_models.json" if names else "scores.json")).write_text(json.dumps(results))
+    (X / ("scores_models.json" if names else "scores.json")).write_text(
+        json.dumps(results)
+    )
 
 
 if __name__ == "__main__":

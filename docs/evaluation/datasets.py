@@ -21,7 +21,9 @@ def dane() -> dict[str, list[Example]]:
     from dacy.datasets import load_dacy_data
 
     # version 2.9.0 has the standard DaNE splits, one sentence per document
-    train, dev, test = load_dacy_data("dane", splits=["train", "dev", "test"], revision="v2.9.0")  # type: ignore
+    train, dev, test = load_dacy_data(
+        "dane", splits=["train", "dev", "test"], revision="v2.9.0"
+    )  # type: ignore
     nlp_da = spacy.blank("da")
 
     datasets = {}

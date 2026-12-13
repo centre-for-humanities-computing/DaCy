@@ -49,7 +49,10 @@ def merge(sents: list[Doc], labelled: set[str]) -> Doc:
     offset = 0
     for sent in sents:
         keep = sent._.sent_id in labelled
-        iob = {t.i: ("O" if t.ent_iob_ == "O" else f"{t.ent_iob_}-{t.ent_type_}") for t in sent}
+        iob = {
+            t.i: ("O" if t.ent_iob_ == "O" else f"{t.ent_iob_}-{t.ent_type_}")
+            for t in sent
+        }
         for t in sent:
             words.append(t.text)
             spaces.append(bool(t.whitespace_))
@@ -64,8 +67,17 @@ def merge(sents: list[Doc], labelled: set[str]) -> Doc:
         if words and not spaces[-1]:
             spaces[-1] = True
         offset += len(sent)
-    doc = Doc(nlp.vocab, words=words, spaces=spaces, tags=tags, pos=pos,
-              lemmas=lemmas, heads=heads, deps=deps, ents=ents)
+    doc = Doc(
+        nlp.vocab,
+        words=words,
+        spaces=spaces,
+        tags=tags,
+        pos=pos,
+        lemmas=lemmas,
+        heads=heads,
+        deps=deps,
+        ents=ents,
+    )
     # Leave the morphology of unlabelled tokens unset: an empty morphology ("") is
     # read back as "_" and would be learned as a label with no POS and no features.
     for token, morph in zip(doc, morphs, strict=True):
@@ -88,7 +100,12 @@ def main() -> None:
     dane = {d._.sent_id: d for docs in read_subset("dane").values() for d in docs}
     _, texts = download_texts(CDT_COMMIT)
     dacoref = read_subset("dacoref")
-    dacoref_doc = {s: d._.doc_id.split("/")[1] for ds in dacoref.values() for d in ds for s in d._.sent_ids}
+    dacoref_doc = {
+        s: d._.doc_id.split("/")[1]
+        for ds in dacoref.values()
+        for d in ds
+        for s in d._.sent_ids
+    }
     placement = place(list(dane.values()), texts, dacoref_doc)
 
     # whole documents, sentences in text order; unplaced sentences are their own document
@@ -98,7 +115,9 @@ def main() -> None:
         documents[number].append((position, sid))
     documents = {k: [sid for _, sid in sorted(v)] for k, v in documents.items()}
 
-    a_train = {s for d in read_docbin(DATA / "default" / "train.spacy") for s in d._.sent_ids}
+    a_train = {
+        s for d in read_docbin(DATA / "default" / "train.spacy") for s in d._.sent_ids
+    }
     a_leak = {s for s in a_train if ddt_split(s) == "test"}
 
     # held-out documents: highest share of usable test sentences first
@@ -124,7 +143,10 @@ def main() -> None:
     # D: all documents, labels only on DDT train sentences
     D = [merge([dane[s] for s in sids], ddt_train) for sids in documents.values()]
     # D-H: as D, without the held-out sentences
-    DH = [merge([dane[s] for s in sids if s not in H], ddt_train) for sids in documents.values()]
+    DH = [
+        merge([dane[s] for s in sids if s not in H], ddt_train)
+        for sids in documents.values()
+    ]
     DH = [d for d in DH if len(d)]
     # E: whole documents except the held-out documents, fully labelled
     e_keys = [k for k in documents if k not in set(held_docs)]
@@ -145,14 +167,22 @@ def main() -> None:
 
     # evaluation: H sentences on their own, and the held-out documents with gold labels
     save([dane[s] for s in sorted(H)], "eval_H_sentences")
-    save([merge([dane[s] for s in documents[k]], all_ids) for k in held_docs], "eval_H_documents")
+    save(
+        [merge([dane[s] for s in documents[k]], all_ids) for k in held_docs],
+        "eval_H_documents",
+    )
     # the held-out document of each H sentence, for the bootstrap over documents
     doc_of = {s: i for i, k in enumerate(held_docs) for s in documents[k] if s in H}
     (OUT / "H_documents.json").write_text(json.dumps(doc_of, indent=2))
     # the full DDT test set in its full documents (the comparison with spaCy): every document
     # with a DDT test sentence, fully labelled; only the test sentences are scored
-    test_docs = [k for k, v in documents.items() if any(ddt_split(s) == "test" for s in v)]
-    save([merge([dane[s] for s in documents[k]], all_ids) for k in test_docs], "eval_ddt_test_documents")
+    test_docs = [
+        k for k, v in documents.items() if any(ddt_split(s) == "test" for s in v)
+    ]
+    save(
+        [merge([dane[s] for s in documents[k]], all_ids) for k in test_docs],
+        "eval_ddt_test_documents",
+    )
 
     labelled = {"D": len(ddt_train), "D-H": len(ddt_train)}
     info = {

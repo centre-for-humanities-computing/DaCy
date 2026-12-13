@@ -33,11 +33,15 @@ METRICS = {
     "Lemma": lambda t: t["lemma"] / t["tok"],
     "LAS": lambda t: t["las"] / t["dep"],
     "NER F": lambda t: 2 * t["ent_tp"] / (2 * t["ent_tp"] + t["ent_fp"] + t["ent_fn"]),
-    "Sentence F": lambda t: 2 * t["sent_tp"] / (2 * t["sent_tp"] + t["sent_fp"] + t["sent_fn"]),
+    "Sentence F": lambda t: 2
+    * t["sent_tp"]
+    / (2 * t["sent_tp"] + t["sent_fp"] + t["sent_fn"]),
 }
 
 
-def per_document(sentences: dict, doc_of: dict, n_docs: int) -> tuple[np.ndarray, list[str]]:
+def per_document(
+    sentences: dict, doc_of: dict, n_docs: int
+) -> tuple[np.ndarray, list[str]]:
     keys = [k for k in next(iter(sentences.values())) if k != "doc"]
     arr = np.zeros((n_docs, len(keys)))
     for sent_id, counts in sentences.items():
@@ -65,18 +69,46 @@ def fmt(v: np.ndarray, signed: bool = False) -> str:
     return f"{v[0]:.1f} ({lo:.1f}–{hi:.1f})"
 
 
-def compare(title: str, spacy_scores: dict, models: dict[str, list[dict]], doc_of: dict) -> list[str]:
+def compare(
+    title: str, spacy_scores: dict, models: dict[str, list[dict]], doc_of: dict
+) -> list[str]:
     n_docs = max(doc_of.values()) + 1
-    idx = np.vstack([np.arange(n_docs), np.random.default_rng(0).integers(0, n_docs, size=(N_BOOT, n_docs))])
+    idx = np.vstack(
+        [
+            np.arange(n_docs),
+            np.random.default_rng(0).integers(0, n_docs, size=(N_BOOT, n_docs)),
+        ]
+    )
     base = samples([spacy_scores], doc_of, idx)
-    lines = [f"### {title}", "", "| | " + " | ".join(METRICS) + " |", "|---|" + "---|" * len(METRICS)]
-    lines.append("| spaCy `da_core_news_trf` | " + " | ".join(fmt(base[m]) for m in METRICS) + " |")
+    lines = [
+        f"### {title}",
+        "",
+        "| | " + " | ".join(METRICS) + " |",
+        "|---|" + "---|" * len(METRICS),
+    ]
+    lines.append(
+        "| spaCy `da_core_news_trf` | "
+        + " | ".join(fmt(base[m]) for m in METRICS)
+        + " |"
+    )
     diffs = []
     for name, runs in models.items():
         s = samples(runs, doc_of, idx)
-        lines.append(f"| DaCy medium, {name} | " + " | ".join(fmt(s[m]) for m in METRICS) + " |")
-        diffs.append(f"| {name.split(':')[0]} − spaCy | " + " | ".join(fmt(s[m] - base[m], True) for m in METRICS) + " |")
-    lines += ["", "| Difference to spaCy | " + " | ".join(METRICS) + " |", "|---|" + "---|" * len(METRICS), *diffs, ""]
+        lines.append(
+            f"| DaCy medium, {name} | " + " | ".join(fmt(s[m]) for m in METRICS) + " |"
+        )
+        diffs.append(
+            f"| {name.split(':')[0]} − spaCy | "
+            + " | ".join(fmt(s[m] - base[m], True) for m in METRICS)
+            + " |"
+        )
+    lines += [
+        "",
+        "| Difference to spaCy | " + " | ".join(METRICS) + " |",
+        "|---|" + "---|" * len(METRICS),
+        *diffs,
+        "",
+    ]
     return lines
 
 
@@ -90,7 +122,10 @@ def main() -> None:
     lines = compare(
         "Full DDT test set in full documents (565 sentences, 221 documents)",
         test[SPACY],
-        {NAMES[a]: [test[f"runs/{a}-{s}/model-last"] for s in SEEDS] for a in ["B", "C", "D"]},
+        {
+            NAMES[a]: [test[f"runs/{a}-{s}/model-last"] for s in SEEDS]
+            for a in ["B", "C", "D"]
+        },
         test_doc,
     )
     lines += compare(

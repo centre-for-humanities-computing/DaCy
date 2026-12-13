@@ -28,7 +28,9 @@ def main() -> None:
         nlp = spacy.load(model)
         golds = list(DocBin().from_disk(gold_path).get_docs(nlp.vocab))
         sentences = {}
-        for doc_index, (gold, pred) in enumerate(zip(golds, run(nlp, golds), strict=True)):
+        for doc_index, (gold, pred) in enumerate(
+            zip(golds, run(nlp, golds), strict=True)
+        ):
             sents = list(gold.sents)
             assert len(sents) == len(gold._.sent_ids)
             for sent, sent_id in zip(sents, gold._.sent_ids, strict=True):
@@ -38,7 +40,15 @@ def main() -> None:
                 sentences[sent_id] = {"doc": doc_index, **counts}
         results[model] = sentences
         out_path.write_text(json.dumps(results))
-        print("scored", model, len(sentences), "sentences in", len(golds), "documents", flush=True)
+        print(
+            "scored",
+            model,
+            len(sentences),
+            "sentences in",
+            len(golds),
+            "documents",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":
