@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://centre-for-humanities-computing.github.io/DaCy/</id>
   <title>DaCy blog</title>
-  <updated>2026-11-29T17:25:53.472469+00:00</updated>
+  <updated>2026-12-13T19:34:29.969732+00:00</updated>
   <link href="https://centre-for-humanities-computing.github.io/DaCy/"/>
   <link href="https://centre-for-humanities-computing.github.io/DaCy/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.org/" version="0.10.33.post1">ABlog</generator>
@@ -11,7 +11,7 @@
     <title>Announcing DaCy v2.9.0: Efficient models and simpler dependencies</title>
     <updated>2026-10-02T00:00:00+00:00</updated>
     <author>
-      <name>Johana Mayerova</name>
+      <name>Mikkel Krøjer Svendsen</name>
     </author>
     <content type="html">&lt;section id="announcing-dacy-v2-9-0-efficient-models-and-simpler-dependencies"&gt;
 

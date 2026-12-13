@@ -207,6 +207,11 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../resources/datasets.html">Datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../resources/lexical.html">Word lists and dictionaries</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/dacy.download.html">Downloading and Loading</a></li>
@@ -251,18 +256,23 @@
         </div>
         <article role="main">
           <h1>Source code for dacy.datasets.dane</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;This includes the DaNE dataset wrapped and read in as a SpaCy corpus.&quot;&quot;&quot;</span>
+<span></span><span class="sd">&quot;&quot;&quot;The DaNE dataset as a spaCy corpus (deprecated, see load_dacy_data).&quot;&quot;&quot;</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">os</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathLike</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">spacy.lang.da</span><span class="w"> </span><span class="kn">import</span> <span class="n">Danish</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">spacy.tokens</span><span class="w"> </span><span class="kn">import</span> <span class="n">Doc</span><span class="p">,</span> <span class="n">DocBin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacy.training.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">Corpus</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..download</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_CACHE_DIR</span><span class="p">,</span> <span class="n">download_url</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">DATASETS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..download</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_CACHE_DIR</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.dacy_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPLITS</span><span class="p">,</span> <span class="n">download_dacy_data</span>
+
+<span class="c1"># version 2.9.0 of chcaa/dacy-data has the standard DaNE splits, one sentence per document</span>
+<span class="n">DANE_REVISION</span> <span class="o">=</span> <span class="s2">&quot;v2.9.0&quot;</span>
 
 
 <div class="viewcode-block" id="dane"><a class="viewcode-back" href="../../../api/dacy.datasets.html#dacy.datasets.dane.dane">[docs]</a><span class="k">def</span><span class="w"> </span><span class="nf">dane</span><span class="p">(</span>  <span class="c1"># noqa</span>
@@ -275,21 +285,26 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Corpus</span><span class="p">]</span> <span class="o">|</span> <span class="n">Corpus</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Reads the DaNE dataset as a spacy Corpus.</span>
 
+<span class="sd">    .. deprecated::</span>
+<span class="sd">        Use :func:`dacy.datasets.load_dacy_data` instead, e.g.</span>
+<span class="sd">        ``load_dacy_data(&quot;dane&quot;, revision=&quot;v2.9.0&quot;)`` for the standard DaNE splits.</span>
+
+<span class="sd">    The data is the &quot;dane&quot; subset of version 2.9.0 of `chcaa/dacy-data</span>
+<span class="sd">    &lt;https://huggingface.co/datasets/chcaa/dacy-data&gt;`_: the sentences, splits and</span>
+<span class="sd">    named entities of DaNE, with the syntax of the Universal Dependencies release</span>
+<span class="sd">    of DDT (the original DaNE files use an older conversion of DDT).</span>
+
 <span class="sd">    Args:</span>
-<span class="sd">        save_path (str, optional): Path to the DaNE dataset If it does not contain the</span>
-<span class="sd">            dataset it is downloaded to the folder. Defaults to None corresponding to</span>
-<span class="sd">            dacy.where_is_my_dacy() in the datasets subfolder.</span>
+<span class="sd">        save_path (str, optional): Where to store the dataset. Defaults to None</span>
+<span class="sd">            corresponding to dacy.where_is_my_dacy() in the datasets subfolder.</span>
 <span class="sd">        splits (list[str], optional): Which splits of the dataset should be returned.</span>
 <span class="sd">            Possible options include &quot;train&quot;, &quot;dev&quot;, &quot;test&quot;, &quot;all&quot;. Defaults to</span>
 <span class="sd">            [&quot;train&quot;, &quot;dev&quot;, &quot;test&quot;].</span>
 <span class="sd">        redownload (bool, optional): Should the dataset be redownloaded. Defaults to</span>
 <span class="sd">            False.</span>
-<span class="sd">        n_sents (int, optional): Number of sentences per document. Only applied if the</span>
-<span class="sd">            dataset is downloaded. Defaults to 1.</span>
+<span class="sd">        n_sents (int, optional): Number of sentences per document. Defaults to 1.</span>
 <span class="sd">        open_unverified_connection (bool, optional): Should you download from an</span>
 <span class="sd">            unverified connection. Defaults to False.</span>
-<span class="sd">        force_extension (bool, optional): Set the extension to the doc regardless of</span>
-<span class="sd">            whether it already exists. Defaults to False.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Union[list[Corpus], Corpus]: Returns a SpaCy corpus or a list thereof.</span>
@@ -298,72 +313,63 @@
 <span class="sd">        &gt;&gt;&gt; from dacy.datasets import dane</span>
 <span class="sd">        &gt;&gt;&gt; train, dev, test = dane(splits=[&quot;train&quot;, &quot;dev&quot;, &quot;test&quot;])</span>
 <span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">&quot;dacy.datasets.dane() is deprecated and will be removed in a future version. Use &quot;</span>
+        <span class="s2">&quot;dacy.datasets.load_dacy_data(&#39;dane&#39;, revision=&#39;v2.9.0&#39;) for the standard DaNE &quot;</span>
+        <span class="s2">&quot;splits, or load_dacy_data(&#39;dane&#39;) for the latest version (whole documents).&quot;</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">open_unverified_connection</span><span class="p">:</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
 
         <span class="n">ssl</span><span class="o">.</span><span class="n">_create_default_https_context</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">_create_unverified_context</span>  <span class="c1"># type: ignore</span>
 
-    <span class="k">if</span> <span class="n">save_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">save_path_</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">DEFAULT_CACHE_DIR</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;datasets&quot;</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">save_path_</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">save_path</span><span class="p">)</span>
-    <span class="n">save_path</span> <span class="o">=</span> <span class="n">save_path_</span> <span class="o">/</span> <span class="s2">&quot;dane&quot;</span>
-
-    <span class="k">if</span> <span class="n">redownload</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">save_path</span><span class="o">.</span><span class="n">exists</span><span class="p">()):</span>
-        <span class="n">save_path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">dl_path</span> <span class="o">=</span> <span class="n">save_path</span> <span class="o">/</span> <span class="s2">&quot;dane.zip&quot;</span>
-        <span class="n">download_url</span><span class="p">(</span><span class="n">DATASETS</span><span class="p">[</span><span class="s2">&quot;dane&quot;</span><span class="p">],</span> <span class="nb">str</span><span class="p">(</span><span class="n">dl_path</span><span class="p">))</span>
-        <span class="n">shutil</span><span class="o">.</span><span class="n">unpack_archive</span><span class="p">(</span><span class="n">dl_path</span><span class="p">,</span> <span class="n">save_path</span><span class="p">)</span>
-        <span class="n">dl_path</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
-
-    <span class="n">wpaths</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="s2">&quot;dane_train.conllu&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;dane_dev.conllu&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;dane_test.conllu&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;dane.conllu&quot;</span><span class="p">,</span>
-    <span class="p">]</span>
-
-    <span class="k">for</span> <span class="n">_wpath</span> <span class="ow">in</span> <span class="n">wpaths</span><span class="p">:</span>
-        <span class="n">wpath</span> <span class="o">=</span> <span class="n">save_path</span> <span class="o">/</span> <span class="n">_wpath</span>
-        <span class="n">cpath</span> <span class="o">=</span> <span class="n">save_path</span> <span class="o">/</span> <span class="p">(</span><span class="n">wpath</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">&quot;_</span><span class="si">{</span><span class="n">n_sents</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">cpath</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">&quot;.spacy&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-            <span class="k">continue</span>
-        <span class="n">cpath</span> <span class="o">=</span> <span class="n">cpath</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">&quot;.conllu&quot;</span><span class="p">)</span>
-        <span class="n">shutil</span><span class="o">.</span><span class="n">copyfile</span><span class="p">(</span><span class="n">wpath</span><span class="p">,</span> <span class="n">cpath</span><span class="p">)</span>
-        <span class="c1"># convert to spacy</span>
-        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="p">[</span>
-                <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span>
-                <span class="s2">&quot;-m&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;spacy&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;convert&quot;</span><span class="p">,</span>
-                <span class="nb">str</span><span class="p">(</span><span class="n">cpath</span><span class="p">),</span>
-                <span class="nb">str</span><span class="p">(</span><span class="n">save_path</span><span class="p">),</span>
-                <span class="s2">&quot;--converter&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;conllu&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;--merge-subtokens&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;-n&quot;</span><span class="p">,</span>
-                <span class="nb">str</span><span class="p">(</span><span class="n">n_sents</span><span class="p">),</span>
-            <span class="p">],</span>
-            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">cache_dir</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Path</span><span class="p">(</span><span class="n">save_path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">save_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="n">DEFAULT_CACHE_DIR</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;datasets&quot;</span>
+    <span class="p">)</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">split</span> <span class="ow">in</span> <span class="n">SPLITS</span><span class="p">:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">download_dacy_data</span><span class="p">(</span>
+            <span class="s2">&quot;dane&quot;</span><span class="p">,</span> <span class="n">split</span><span class="p">,</span> <span class="n">DANE_REVISION</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">,</span> <span class="n">force_download</span><span class="o">=</span><span class="n">redownload</span>
         <span class="p">)</span>
-        <span class="n">cpath</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
+        <span class="n">paths</span><span class="p">[</span><span class="n">split</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">path</span>
+            <span class="k">if</span> <span class="n">n_sents</span> <span class="o">==</span> <span class="mi">1</span>
+            <span class="k">else</span> <span class="n">_group_sentences</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">cache_dir</span> <span class="o">/</span> <span class="s2">&quot;dane&quot;</span><span class="p">)</span>
+        <span class="p">)</span>
+
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">splits</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">splits</span> <span class="o">=</span> <span class="p">[</span><span class="n">splits</span><span class="p">]</span>
     <span class="n">corpora</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;all&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;dane_</span><span class="si">{</span><span class="n">n_sents</span><span class="si">}</span><span class="s2">.spacy&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;test&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;dane_test_</span><span class="si">{</span><span class="n">n_sents</span><span class="si">}</span><span class="s2">.spacy&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;dev&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;dane_dev_</span><span class="si">{</span><span class="n">n_sents</span><span class="si">}</span><span class="s2">.spacy&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;train&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;dane_train_</span><span class="si">{</span><span class="n">n_sents</span><span class="si">}</span><span class="s2">.spacy&quot;</span><span class="p">,</span>
-    <span class="p">}</span>
-
     <span class="k">for</span> <span class="n">split</span> <span class="ow">in</span> <span class="n">splits</span><span class="p">:</span>
-        <span class="n">corpora</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Corpus</span><span class="p">(</span><span class="n">save_path</span> <span class="o">/</span> <span class="n">paths</span><span class="p">[</span><span class="n">split</span><span class="p">]))</span>
+        <span class="k">if</span> <span class="n">split</span> <span class="o">==</span> <span class="s2">&quot;all&quot;</span><span class="p">:</span>
+            <span class="n">folder</span> <span class="o">=</span> <span class="n">paths</span><span class="p">[</span><span class="s2">&quot;train&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">parent</span>
+            <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">parent</span> <span class="o">==</span> <span class="n">folder</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="n">corpora</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Corpus</span><span class="p">(</span><span class="n">folder</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">corpora</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Corpus</span><span class="p">(</span><span class="n">paths</span><span class="p">[</span><span class="n">split</span><span class="p">]))</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">corpora</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">corpora</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">corpora</span></div>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_group_sentences</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write a copy of a DocBin of sentences with n_sents consecutive sentences per doc.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;n_sents_</span><span class="si">{</span><span class="n">n_sents</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">nlp</span> <span class="o">=</span> <span class="n">Danish</span><span class="p">()</span>
+        <span class="n">sentences</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">DocBin</span><span class="p">()</span><span class="o">.</span><span class="n">from_disk</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">get_docs</span><span class="p">(</span><span class="n">nlp</span><span class="o">.</span><span class="n">vocab</span><span class="p">))</span>
+        <span class="n">doc_bin</span> <span class="o">=</span> <span class="n">DocBin</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">),</span> <span class="n">n_sents</span><span class="p">):</span>
+            <span class="n">doc_bin</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+                <span class="n">Doc</span><span class="o">.</span><span class="n">from_docs</span><span class="p">(</span><span class="n">sentences</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">n_sents</span><span class="p">],</span> <span class="n">ensure_whitespace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">doc_bin</span><span class="o">.</span><span class="n">to_disk</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
 </pre></div>
         </article>
       </div>

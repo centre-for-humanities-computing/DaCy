@@ -7,12 +7,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="api/dacy.datasets.html" />
 <meta property="og:site_name" content="DaCy" />
-<meta property="og:description" content="dacy.datasets.dane: This includes the DaNE dataset wrapped and read in as a SpaCy corpus." />
+<meta property="og:description" content="dacy.datasets.dacy_data: Load the data DaCy is trained on, from the Hugging Face dataset chcaa/dacy-data. dacy.datasets.dane: The DaNE dataset as a spaCy corpus (deprecated, see load_dacy_data)." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="/_images/social_previews/summary_api_dacy.datasets_e166a1b8.png" />
-<meta property="og:image:alt" content="dacy.datasets.dane: This includes the DaNE dataset wrapped and read in as a SpaCy corpus." />
-<meta name="description" content="dacy.datasets.dane: This includes the DaNE dataset wrapped and read in as a SpaCy corpus." />
+<meta property="og:image" content="/_images/social_previews/summary_api_dacy.datasets_681485ac.png" />
+<meta property="og:image:alt" content="dacy.datasets.dacy_data: Load the data DaCy is trained on, from the Hugging Face dataset chcaa/dacy-data. dacy.datasets.dane: The DaNE dataset as a spaCy cor..." />
+<meta name="description" content="dacy.datasets.dacy_data: Load the data DaCy is trained on, from the Hugging Face dataset chcaa/dacy-data. dacy.datasets.dane: The DaNE dataset as a spaCy corpus (deprecated, see load_dacy_data)." />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Resources" href="dacy.resources.html" /><link rel="prev" title="Downloading and Loading" href="dacy.download.html" />
 
@@ -219,6 +219,11 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../resources/datasets.html">Datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../resources/lexical.html">Word lists and dictionaries</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="dacy.download.html">Downloading and Loading</a></li>
@@ -273,30 +278,110 @@
         <article role="main">
           <section id="datasets">
 <h1>Datasets<a class="headerlink" href="#datasets" title="Permalink to this heading">#</a></h1>
+<section id="module-dacy.datasets.dacy_data">
+<span id="dacy-datasets-dacy-data"></span><h2>dacy.datasets.dacy_data<a class="headerlink" href="#module-dacy.datasets.dacy_data" title="Permalink to this heading">#</a></h2>
+<p>Load the data DaCy is trained on, from the Hugging Face dataset chcaa/dacy-data.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="dacy.datasets.dacy_data.download_dacy_data">
+<span class="sig-prename descclassname"><span class="pre">dacy.datasets.dacy_data.</span></span><span class="sig-name descname"><span class="pre">download_dacy_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'train'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'main'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_download</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dacy/datasets/dacy_data.html#download_dacy_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dacy.datasets.dacy_data.download_dacy_data" title="Permalink to this definition">#</a></dt>
+<dd><p>Download one split of a subset of chcaa/dacy-data as a spaCy DocBin.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>subset</strong> (<em>str</em>) – The subset of the dataset, one of “default”, “ddt”, “dane”,
+“dacoref” and “daned”.</p></li>
+<li><p><strong>split</strong> (<em>str</em>) – The split, one of “train”, “dev” and “test”.</p></li>
+<li><p><strong>revision</strong> (<em>str</em>) – The version of the dataset: a tag such as “v2.10.0”, a branch or
+a commit. Defaults to “main”, the latest version.</p></li>
+<li><p><strong>cache_dir</strong> (<em>str</em><em> | </em><em>os.PathLike</em><em> | </em><em>None</em>) – Where to store the data. Defaults to the “datasets” folder in
+DaCy’s cache directory.</p></li>
+<li><p><strong>force_download</strong> (<em>bool</em>) – Download the file even if it is already in the cache.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The path to the downloaded <code class="docutils literal notranslate"><span class="pre">.spacy</span></code> file.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dacy.datasets.dacy_data.load_dacy_data">
+<span class="sig-prename descclassname"><span class="pre">dacy.datasets.dacy_data.</span></span><span class="sig-name descname"><span class="pre">load_dacy_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">splits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['train',</span> <span class="pre">'dev',</span> <span class="pre">'test']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'main'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dacy/datasets/dacy_data.html#load_dacy_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dacy.datasets.dacy_data.load_dacy_data" title="Permalink to this definition">#</a></dt>
+<dd><p>Load a subset of the data DaCy is trained on as spaCy corpora.</p>
+<p>The data is the Hugging Face dataset <a class="reference external" href="https://huggingface.co/datasets/chcaa/dacy-data">chcaa/dacy-data</a>, which combines the Danish
+Dependency Treebank (DDT) with named entities (DaNE), coreference (DaCoref) and
+entity linking (DaNED). From version 2.10.0, all subsets are whole documents
+with a document-level split, which differs from the standard DDT and DaNE
+splits. Version 2.9.0 has the standard splits (one sentence per document in
+the “ddt” and “dane” subsets).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>subset</strong> (<em>str</em>) – <p>The subset of the dataset:</p>
+<ul>
+<li><p>”default”: syntax, named entities and coreference (where available).
+The data DaCy is trained on.</p></li>
+<li><p>”ddt”: syntax.</p></li>
+<li><p>”dane”: syntax and named entities.</p></li>
+<li><p>”dacoref”: the documents with coreference.</p></li>
+<li><p>”daned”: the documents with entity linking (Wikidata QIDs).</p></li>
+</ul>
+</p></li>
+<li><p><strong>splits</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>]</em>) – The split or splits to load: “train”, “dev”, “test” or “all” (all
+three in one corpus). Defaults to [“train”, “dev”, “test”].</p></li>
+<li><p><strong>revision</strong> (<em>str</em>) – The version of the dataset: a tag such as “v2.10.0”, a branch or
+a commit. Defaults to “main”, the latest version. Pass a tag to make
+your results reproducible.</p></li>
+<li><p><strong>cache_dir</strong> (<em>str</em><em> | </em><em>os.PathLike</em><em> | </em><em>None</em>) – Where to store the data. Defaults to the “datasets” folder in
+DaCy’s cache directory.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>A spaCy corpus, or a list of corpora if several splits are given.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>spacy.training.corpus.Corpus | list[spacy.training.corpus.Corpus]</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">dacy.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dacy_data</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">load_dacy_data</span><span class="p">(</span><span class="s2">&quot;default&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">test</span> <span class="o">=</span> <span class="n">load_dacy_data</span><span class="p">(</span><span class="s2">&quot;dane&quot;</span><span class="p">,</span> <span class="n">splits</span><span class="o">=</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="s2">&quot;v2.10.0&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
 <section id="module-dacy.datasets.dane">
 <span id="dacy-datasets-dane"></span><h2>dacy.datasets.dane<a class="headerlink" href="#module-dacy.datasets.dane" title="Permalink to this heading">#</a></h2>
-<p>This includes the DaNE dataset wrapped and read in as a SpaCy corpus.</p>
+<p>The DaNE dataset as a spaCy corpus (deprecated, see load_dacy_data).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="dacy.datasets.dane.dane">
 <span class="sig-prename descclassname"><span class="pre">dacy.datasets.dane.</span></span><span class="sig-name descname"><span class="pre">dane</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">splits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['train',</span> <span class="pre">'dev',</span> <span class="pre">'test']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redownload</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_sents</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_unverified_connection</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dacy/datasets/dane.html#dane"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dacy.datasets.dane.dane" title="Permalink to this definition">#</a></dt>
 <dd><p>Reads the DaNE dataset as a spacy Corpus.</p>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version Use: </span><code class="xref py py-func docutils literal notranslate"><span class="pre">dacy.datasets.load_dacy_data()</span></code> instead, e.g.
+<code class="docutils literal notranslate"><span class="pre">load_dacy_data(&quot;dane&quot;,</span> <span class="pre">revision=&quot;v2.9.0&quot;)</span></code> for the standard DaNE splits.</p>
+</div>
+<p>The data is the “dane” subset of version 2.9.0 of <a class="reference external" href="https://huggingface.co/datasets/chcaa/dacy-data">chcaa/dacy-data</a>: the sentences, splits and
+named entities of DaNE, with the syntax of the Universal Dependencies release
+of DDT (the original DaNE files use an older conversion of DDT).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>save_path</strong> (<em>str</em><em>, </em><em>optional</em>) – Path to the DaNE dataset If it does not contain the
-dataset it is downloaded to the folder. Defaults to None corresponding to
-dacy.where_is_my_dacy() in the datasets subfolder.</p></li>
+<li><p><strong>save_path</strong> (<em>str</em><em>, </em><em>optional</em>) – Where to store the dataset. Defaults to None
+corresponding to dacy.where_is_my_dacy() in the datasets subfolder.</p></li>
 <li><p><strong>splits</strong> (<em>list</em><em>[</em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Which splits of the dataset should be returned.
 Possible options include “train”, “dev”, “test”, “all”. Defaults to
 [“train”, “dev”, “test”].</p></li>
 <li><p><strong>redownload</strong> (<em>bool</em><em>, </em><em>optional</em>) – Should the dataset be redownloaded. Defaults to
 False.</p></li>
-<li><p><strong>n_sents</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of sentences per document. Only applied if the
-dataset is downloaded. Defaults to 1.</p></li>
+<li><p><strong>n_sents</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of sentences per document. Defaults to 1.</p></li>
 <li><p><strong>open_unverified_connection</strong> (<em>bool</em><em>, </em><em>optional</em>) – Should you download from an
 unverified connection. Defaults to False.</p></li>
-<li><p><strong>force_extension</strong> (<em>bool</em><em>, </em><em>optional</em>) – Set the extension to the doc regardless of
-whether it already exists. Defaults to False.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns</dt>
@@ -379,6 +464,11 @@ whether it already exists. Defaults to False.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Datasets</a><ul>
+<li><a class="reference internal" href="#module-dacy.datasets.dacy_data">dacy.datasets.dacy_data</a><ul>
+<li><a class="reference internal" href="#dacy.datasets.dacy_data.download_dacy_data"><code class="docutils literal notranslate"><span class="pre">download_dacy_data()</span></code></a></li>
+<li><a class="reference internal" href="#dacy.datasets.dacy_data.load_dacy_data"><code class="docutils literal notranslate"><span class="pre">load_dacy_data()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-dacy.datasets.dane">dacy.datasets.dane</a><ul>
 <li><a class="reference internal" href="#dacy.datasets.dane.dane"><code class="docutils literal notranslate"><span class="pre">dane()</span></code></a></li>
 </ul>

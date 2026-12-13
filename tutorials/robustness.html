@@ -219,6 +219,11 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../resources/datasets.html">Datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../resources/lexical.html">Word lists and dictionaries</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../api/dacy.download.html">Downloading and Loading</a></li>
@@ -291,10 +296,10 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot
 <h2>Loading models and data<a class="headerlink" href="#loading-models-and-data" title="Permalink to this heading">#</a></h2>
 <div class="cell tag_hide-output docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dacy.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">dane</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dacy.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dacy_data</span>
 
-<span class="c1"># load the DaNE test set</span>
-<span class="n">test</span> <span class="o">=</span> <span class="n">dane</span><span class="p">(</span><span class="n">splits</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;test&quot;</span><span class="p">])</span>
+<span class="c1"># load the DaNE test set (version 2.9.0 has the standard DaNE splits)</span>
+<span class="n">test</span> <span class="o">=</span> <span class="n">load_dacy_data</span><span class="p">(</span><span class="s2">&quot;dane&quot;</span><span class="p">,</span> <span class="n">splits</span><span class="o">=</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="s2">&quot;v2.9.0&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
