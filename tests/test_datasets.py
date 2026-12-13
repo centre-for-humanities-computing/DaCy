@@ -28,6 +28,14 @@ def test_load_dacy_data_version():
     assert sum(1 for _ in all_(Danish())) == 341
 
 
+def test_load_dacy_data_metadata():
+    test = load_dacy_data("default", splits="test", revision="v2.12.0")
+    docs = [e.reference for e in test(Danish())]
+    assert len(docs) == 58
+    assert sum(len(d) for d in docs) == 10132  # at least 10K words, as required by UD
+    assert set(docs[0]._.metadata) == {"domain", "medium", "genre", "topic"}
+
+
 def test_dane():
     with pytest.deprecated_call():
         train, dev, test = dacy.datasets.dane()  # type: ignore

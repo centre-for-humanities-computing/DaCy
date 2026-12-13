@@ -8,6 +8,12 @@ tags: data, evaluation
 
 # Choosing training splits for DaCy
 
+```{admonition} Update, 9 December 2026
+:class: note
+
+Following this post, we made a document-level split that keeps whole documents and is stratified by medium (newspaper, book, magazine). We proposed it to [DDT](https://github.com/UniversalDependencies/UD_Danish-DDT/pull/21), where it was merged on 9 December 2026 after a few edits and will be part of the next Universal Dependencies release, and informed [spaCy](https://github.com/explosion/spaCy/issues/14089). DaCy uses the same split from version 2.12.0 ([`chcaa/dacy-data`](https://huggingface.co/datasets/chcaa/dacy-data) v2.12.0, see [Datasets](../../resources/datasets.ipynb)). The experiments below use the earlier data.
+```
+
 
 DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treebank (CDT), where they are documents. When CDT was converted to DDT, the sentences were shuffled across the train, dev and test splits, so the sentences of one document can end up in different splits. For example, a document with six sentences could be split like this:
 
