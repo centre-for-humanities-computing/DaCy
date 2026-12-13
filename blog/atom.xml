@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://centre-for-humanities-computing.github.io/DaCy/</id>
   <title>DaCy blog</title>
-  <updated>2026-12-13T19:34:29.969732+00:00</updated>
+  <updated>2026-12-13T19:47:56.306094+00:00</updated>
   <link href="https://centre-for-humanities-computing.github.io/DaCy/"/>
   <link href="https://centre-for-humanities-computing.github.io/DaCy/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.org/" version="0.10.33.post1">ABlog</generator>
@@ -164,6 +164,10 @@
     </author>
     <content type="html">&lt;section id="choosing-training-splits-for-dacy"&gt;
 
+&lt;div class="note admonition"&gt;
+&lt;p class="admonition-title"&gt;Update, 9 December 2026&lt;/p&gt;
+&lt;p&gt;Following this post, we made a document-level split that keeps whole documents and is stratified by medium (newspaper, book, magazine). We proposed it to &lt;a class="reference external" href="https://github.com/UniversalDependencies/UD_Danish-DDT/pull/21"&gt;DDT&lt;/a&gt;, where it was merged on 9 December 2026 after a few edits and will be part of the next Universal Dependencies release, and informed &lt;a class="reference external" href="https://github.com/explosion/spaCy/issues/14089"&gt;spaCy&lt;/a&gt;. DaCy uses the same split from version 2.12.0 (&lt;a class="reference external" href="https://huggingface.co/datasets/chcaa/dacy-data"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;chcaa/dacy-data&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; v2.12.0, see &lt;a class="reference internal" href="resources/datasets.html"&gt;&lt;span class="std std-doc"&gt;Datasets&lt;/span&gt;&lt;/a&gt;). The experiments below use the earlier data.&lt;/p&gt;
+&lt;/div&gt;
 &lt;p&gt;DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treebank (CDT), where they are documents. When CDT was converted to DDT, the sentences were shuffled across the train, dev and test splits, so the sentences of one document can end up in different splits. For example, a document with six sentences could be split like this:&lt;/p&gt;
 &lt;div class="highlight-default notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="n"&gt;Document&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;   &lt;span class="n"&gt;s1&lt;/span&gt;     &lt;span class="n"&gt;s2&lt;/span&gt;     &lt;span class="n"&gt;s3&lt;/span&gt;     &lt;span class="n"&gt;s4&lt;/span&gt;     &lt;span class="n"&gt;s5&lt;/span&gt;     &lt;span class="n"&gt;s6&lt;/span&gt;
 &lt;span class="n"&gt;DDT&lt;/span&gt; &lt;span class="n"&gt;split&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;  &lt;span class="n"&gt;train&lt;/span&gt;  &lt;span class="n"&gt;test&lt;/span&gt;   &lt;span class="n"&gt;train&lt;/span&gt;  &lt;span class="n"&gt;dev&lt;/span&gt;    &lt;span class="n"&gt;train&lt;/span&gt;  &lt;span class="n"&gt;train&lt;/span&gt;
@@ -762,7 +766,7 @@ uv&lt;span class="w"&gt; &lt;/span&gt;run&lt;span class="w"&gt; &lt;/span&gt;--w
 &lt;/section&gt;
 </content>
     <link href="https://centre-for-humanities-computing.github.io/DaCy/blog/2026-11-25-train-test-split/index.html"/>
-    <summary>DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treebank (CDT), where they are documents. When CDT was converted to DDT, the sentences were shuffled across the train, dev and test splits, so the sentences of one document can end up in different splits. For example, a document with six sentences could be split like this:</summary>
+    <summary>Following this post, we made a document-level split that keeps whole documents and is stratified by medium (newspaper, book, magazine). We proposed it to DDT, where it was merged on 9 December 2026 after a few edits and will be part of the next Universal Dependencies release, and informed spaCy. DaCy uses the same split from version 2.12.0 (chcaa/dacy-data v2.12.0, see Datasets). The experiments below use the earlier data.</summary>
     <category term="data" label="data"/>
     <category term="evaluation" label="evaluation"/>
     <published>2026-11-25T00:00:00+00:00</published>

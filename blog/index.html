@@ -7,12 +7,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="blog/index.html" />
 <meta property="og:site_name" content="DaCy" />
-<meta property="og:description" content="News, releases and write-ups of experiments from the DaCy team. 25 November 2026 — Choosing training splits for DaCy DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations buil..." />
+<meta property="og:description" content="News, releases and write-ups of experiments from the DaCy team. 25 November 2026 — Choosing training splits for DaCy Following this post, we made a document-level split that keeps whole documents a..." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="/_images/social_previews/summary_blog_index_156e99b3.png" />
-<meta property="og:image:alt" content="News, releases and write-ups of experiments from the DaCy team. 25 November 2026 — Choosing training splits for DaCy DaCy is trained on the Danish Dependency..." />
-<meta name="description" content="News, releases and write-ups of experiments from the DaCy team. 25 November 2026 — Choosing training splits for DaCy DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations buil..." />
+<meta property="og:image" content="/_images/social_previews/summary_blog_index_6c8fb4e3.png" />
+<meta property="og:image:alt" content="News, releases and write-ups of experiments from the DaCy team. 25 November 2026 — Choosing training splits for DaCy Following this post, we made a document-..." />
+<meta name="description" content="News, releases and write-ups of experiments from the DaCy team. 25 November 2026 — Choosing training splits for DaCy Following this post, we made a document-level split that keeps whole documents a..." />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Choosing training splits for DaCy" href="2026-11-25-train-test-split/index.html" /><link rel="prev" title="News" href="../news.html" />
 
@@ -281,7 +281,7 @@
 <p>News, releases and write-ups of experiments from the DaCy team.</p>
 <ul class="postlist-style-none postlist">
 <li class="ablog-post"><p class="ablog-post-title">25 November 2026 — <a class="reference internal" href="2026-11-25-train-test-split/index.html">Choosing training splits for DaCy</a></p>
-<p class="ablog-post-excerpt">DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treebank (CDT), where they are documents. When CDT was converted to DDT, the sentences were shuffled across the train, dev and test splits, so the sentences of one document can end up in different splits. For example, a document with six sentences could be split like this:</p>
+<p class="ablog-post-excerpt">Following this post, we made a document-level split that keeps whole documents and is stratified by medium (newspaper, book, magazine). We proposed it to <a class="reference external" href="https://github.com/UniversalDependencies/UD_Danish-DDT/pull/21">DDT</a>, where it was merged on 9 December 2026 after a few edits and will be part of the next Universal Dependencies release, and informed <a class="reference external" href="https://github.com/explosion/spaCy/issues/14089">spaCy</a>. DaCy uses the same split from version 2.12.0 (<a class="reference external" href="https://huggingface.co/datasets/chcaa/dacy-data"><code class="docutils literal notranslate"><span class="pre">chcaa/dacy-data</span></code></a> v2.12.0, see <a class="reference internal" href="../resources/datasets.html"><span class="std std-doc">Datasets</span></a>). The experiments below use the earlier data.</p>
 </li>
 <li class="ablog-post"><p class="ablog-post-title">02 October 2026 — <a class="reference internal" href="2026-10-02-dacy-v2-9-0/index.html">Announcing DaCy v2.9.0: Efficient models and simpler dependencies</a></p>
 <p class="ablog-post-excerpt"><img alt="POS, morph, dep, and NER metrics by model size" src="../_images/bar_grid.png" /></p>

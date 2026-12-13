@@ -88,7 +88,7 @@
  
     </ul>
     <div class="ablog-post-excerpt docutils container">
-<p>DaCy is trained on the Danish Dependency Treebank (DDT) and the annotations built on top of it: named entities (DaNE) and coreference (DaCoref). The texts come from the Copenhagen Dependency Treebank (CDT), where they are documents. When CDT was converted to DDT, the sentences were shuffled across the train, dev and test splits, so the sentences of one document can end up in different splits. For example, a document with six sentences could be split like this:</p>
+<p>Following this post, we made a document-level split that keeps whole documents and is stratified by medium (newspaper, book, magazine). We proposed it to <a class="reference external" href="https://github.com/UniversalDependencies/UD_Danish-DDT/pull/21">DDT</a>, where it was merged on 9 December 2026 after a few edits and will be part of the next Universal Dependencies release, and informed <a class="reference external" href="https://github.com/explosion/spaCy/issues/14089">spaCy</a>. DaCy uses the same split from version 2.12.0 (<a class="reference external" href="https://huggingface.co/datasets/chcaa/dacy-data"><code class="docutils literal notranslate"><span class="pre">chcaa/dacy-data</span></code></a> v2.12.0, see <a class="reference internal" href="../resources/datasets.html"><span class="std std-doc">Datasets</span></a>). The experiments below use the earlier data.</p>
 </div>
 
     <p class="ablog-post-expand"><a href="2026-11-25-train-test-split/index.html"><em>Read more ...</em></a></p>

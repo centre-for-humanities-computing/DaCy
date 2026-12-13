@@ -272,8 +272,8 @@
 <span class="n">SUBSETS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;ddt&quot;</span><span class="p">,</span> <span class="s2">&quot;dane&quot;</span><span class="p">,</span> <span class="s2">&quot;dacoref&quot;</span><span class="p">,</span> <span class="s2">&quot;daned&quot;</span><span class="p">)</span>
 <span class="n">SPLITS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;train&quot;</span><span class="p">,</span> <span class="s2">&quot;dev&quot;</span><span class="p">,</span> <span class="s2">&quot;test&quot;</span><span class="p">)</span>
 
-<span class="c1"># metadata stored on the documents of the dataset</span>
-<span class="k">for</span> <span class="n">_extension</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;sent_id&quot;</span><span class="p">,</span> <span class="s2">&quot;sent_ids&quot;</span><span class="p">,</span> <span class="s2">&quot;doc_id&quot;</span><span class="p">,</span> <span class="s2">&quot;domain&quot;</span><span class="p">):</span>
+<span class="c1"># metadata stored on the documents of the dataset (&quot;domain&quot; in versions before 2.12.0)</span>
+<span class="k">for</span> <span class="n">_extension</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;sent_id&quot;</span><span class="p">,</span> <span class="s2">&quot;sent_ids&quot;</span><span class="p">,</span> <span class="s2">&quot;doc_id&quot;</span><span class="p">,</span> <span class="s2">&quot;domain&quot;</span><span class="p">,</span> <span class="s2">&quot;metadata&quot;</span><span class="p">):</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">Doc</span><span class="o">.</span><span class="n">has_extension</span><span class="p">(</span><span class="n">_extension</span><span class="p">):</span>
         <span class="n">Doc</span><span class="o">.</span><span class="n">set_extension</span><span class="p">(</span><span class="n">_extension</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 
@@ -332,8 +332,11 @@
 <span class="sd">    Dependency Treebank (DDT) with named entities (DaNE), coreference (DaCoref) and</span>
 <span class="sd">    entity linking (DaNED). From version 2.10.0, all subsets are whole documents</span>
 <span class="sd">    with a document-level split, which differs from the standard DDT and DaNE</span>
-<span class="sd">    splits. Version 2.9.0 has the standard splits (one sentence per document in</span>
-<span class="sd">    the &quot;ddt&quot; and &quot;dane&quot; subsets).</span>
+<span class="sd">    splits. From version 2.12.0, the split follows the recommendations of</span>
+<span class="sd">    Universal Dependencies, and each document has its metadata in</span>
+<span class="sd">    ``doc._.metadata``: its PAROLE medium, genre and topic, and its DaCoref domain.</span>
+<span class="sd">    Version 2.9.0 has the standard splits (one sentence per document in the &quot;ddt&quot;</span>
+<span class="sd">    and &quot;dane&quot; subsets).</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        subset: The subset of the dataset:</span>

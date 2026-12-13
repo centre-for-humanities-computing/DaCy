@@ -315,8 +315,11 @@ DaCy’s cache directory.</p></li>
 Dependency Treebank (DDT) with named entities (DaNE), coreference (DaCoref) and
 entity linking (DaNED). From version 2.10.0, all subsets are whole documents
 with a document-level split, which differs from the standard DDT and DaNE
-splits. Version 2.9.0 has the standard splits (one sentence per document in
-the “ddt” and “dane” subsets).</p>
+splits. From version 2.12.0, the split follows the recommendations of
+Universal Dependencies, and each document has its metadata in
+<code class="docutils literal notranslate"><span class="pre">doc._.metadata</span></code>: its PAROLE medium, genre and topic, and its DaCoref domain.
+Version 2.9.0 has the standard splits (one sentence per document in the “ddt”
+and “dane” subsets).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
