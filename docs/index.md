@@ -90,6 +90,14 @@ faq
 
 
 ```{toctree}
+:caption: Resources
+:hidden:
+
+resources/datasets
+resources/lexical
+```
+
+```{toctree}
 :caption: API
 :hidden:
 

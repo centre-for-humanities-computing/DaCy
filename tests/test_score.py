@@ -3,7 +3,7 @@ import pytest
 from spacy.lang.da import Danish
 from spacy.training.augment import create_lower_casing_augmenter
 
-from dacy.datasets import dane
+from dacy.datasets import load_dacy_data
 from dacy.score import n_sents_score, score
 
 skip_dane = pytest.mark.skip(
@@ -23,7 +23,7 @@ def test_score():
             e.append(example)
         return e
 
-    test = dane(splits=["all"])
+    test = load_dacy_data("dane", splits="test")
     test.limit = 1
 
     scores = score(
@@ -58,8 +58,9 @@ def test_n_sents_score():
             e.append(example)
         return e
 
-    scores = n_sents_score(
-        n_sents=1,
-        apply_fn=apply_model,
-    )
+    with pytest.deprecated_call():
+        scores = n_sents_score(
+            n_sents=1,
+            apply_fn=apply_model,
+        )
     assert isinstance(scores, pd.DataFrame)

@@ -18,9 +18,10 @@ datasets = catalogue.create("dacy", "datasets")
 
 @datasets.register("dane")
 def dane() -> dict[str, list[Example]]:
-    from dacy.datasets import dane as _dane
+    from dacy.datasets import load_dacy_data
 
-    train, dev, test = _dane(splits=["train", "dev", "test"])  # type: ignore
+    # version 2.9.0 has the standard DaNE splits, one sentence per document
+    train, dev, test = load_dacy_data("dane", splits=["train", "dev", "test"], revision="v2.9.0")  # type: ignore
     nlp_da = spacy.blank("da")
 
     datasets = {}

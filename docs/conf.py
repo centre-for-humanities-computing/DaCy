@@ -50,6 +50,7 @@ nb_execution_mode = "cache"
 nb_execution_timeout = 600
 nb_execution_excludepatterns = [
     "tutorials/robustness.ipynb",
+    "resources/datasets.ipynb",  # downloads data from Hugging Face; outputs are stored
     "docs/performance_ner.ipynb",
 ]
 
